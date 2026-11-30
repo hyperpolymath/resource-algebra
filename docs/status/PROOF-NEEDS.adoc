@@ -98,9 +98,9 @@ and Lean jobs run in base images pinned by digest (`debian:trixie-slim`,
 install their checker at run time (`agda-bin 2.6.4.3-1+b2` by apt, the
 Lean 4.35.0 archive against a SHA256), which the ruling below does not
 count as isolated. Until this closes no row can be PWG-1: the receipt at
-`ad2e624` names an image for the Rocq leg only. *OPEN, blocked* on the
-`prover-images` repository,
-which does not exist yet. See "PN-7 ruling and route" below.
+`ad2e624` names an image for the Rocq leg only. *OPEN, blocked* on
+published prover images: the `prover-images` repository exists but
+publishes none yet. See "PN-7 ruling and route" below.
 
 Note: the receipt at `47de4a8` recorded PWG-1 for 27 rows; it was graded
 before standards#1625 (2026-11-16) made `:image` necessary for PWG-1. The
@@ -121,9 +121,14 @@ Record now, build later.
 
 Draft handoff (untested, not built): `docs/handoff/prover-images/README.adoc`.
 
-*Blocker.* The `prover-images` repository does not exist; the owner will
-create it. Nothing has been built or published. No row can reach PWG-1
-until it is.
+*Blocker.* No prover image is published, so no digest exists to pin. The
+repository `hyperpolymath/prover-images` was created on 2026-11-18. Its
+main branch (`9fca86e`, as of 2026-11-30) holds only the template's initial
+commit: no image definitions, no build workflow and no published package.
+Images for Agda 2.6.4.3 and Lean 4.35.0 are drafted on a branch that has not
+been pushed. A Rocq image is only a plan, and the Rocq leg already uses the
+third-party `rocq/rocq-prover:9.3.0` image pinned by digest. No row can reach
+PWG-1 until the Agda and Lean images are published.
 
 *Why not an upstream image.*
 

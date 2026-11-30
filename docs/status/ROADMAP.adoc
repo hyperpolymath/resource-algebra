@@ -21,10 +21,11 @@ Initial development phase.
 == Blockers and Next Actions
 
 === PN-7: image-pinned receipts for the Agda and Lean legs (blocked)
-* [ ] Blocked on the owner creating the shared `prover-images` repository
-  (provisional name; check it against `gv-clade-index` first).
+* [x] The shared `hyperpolymath/prover-images` repository exists (created
+  2026-11-18). Its main branch holds only the template's initial commit.
 * [ ] Publish digest-pinned Agda and Lean images to GHCR with the checker
-  baked in (owner ruling 2026-11-18; nothing built yet).
+  baked in (owner ruling 2026-11-18). Images are drafted on an unpushed
+  branch; nothing is built in CI or published yet.
 * [ ] Pin the digests in `.github/workflows/proofs.yml`, print each image
   digest in the job summaries, and record a new receipt from a run on the
   merge commit.
