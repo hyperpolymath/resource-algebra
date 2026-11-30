@@ -201,6 +201,14 @@
   the command line or in a pragma can weaken `-W error`. Tests:
   `tests/workflows/check_agda_pragma_test.sh` and
   `tests/workflows/check_proofs_agda_test.sh`, both in `estate-rules.yml`.
+* The pragma scan (`scripts/scan-agda-pragmas.pl`) reads more than Agda does,
+  never less. On Agda 2.6.3, `{-# OPTIONS<U+2003>-W noerror #-}` disables
+  `-W error`, and so do NBSP, U+2029, U+3000, VT and FF. TeX or Markdown markup
+  inside a literate module's pragma does the same, and so does a `#-}` in its
+  prose. The scan decodes UTF-8 and fails on invalid input. It refuses `-W` or
+  `--wa` anywhere in an `OPTIONS` pragma, and ends a pragma only at a `#-}`
+  after ASCII whitespace. In a literate module, every `-W` or `--wa` after the
+  first `{-#` is refused, prose included. Each case has a control.
 * Unmerged upstream: the changes follow
   `hyperpolymath/rsr-template-repo#421` as it stood at `f846da9`, and may need
   to be revisited if that pull request changes.

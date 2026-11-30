@@ -35,9 +35,11 @@ mapfile -d '' cone < "$cone_list"
 # is refused; --w alone is ambiguous with --with-K/--without-K and Agda rejects it. Refuse it before Agda runs, in every module
 # the gate checks: the import cone (src/), the unit tests and the expected-
 # rejection fixtures, literate modules (*.lagda, *.lagda.*) included, since Agda
-# loads those too. scripts/scan-agda-pragmas.pl reads each file whole, so a
-# pragma split over lines is read as one; it ends a pragma only where Agda does
-# (a #-} after whitespace), and a file it cannot read fails the gate. The listing
+# loads those too. scripts/scan-agda-pragmas.pl reads each file whole (a pragma
+# split over lines is read as one), decodes it as UTF-8, and reads at least as
+# much as Agda does: Unicode whitespace, a #-} inside an option, and markup
+# inside a literate module's pragma cannot hide a warning flag (see the script).
+# A file it cannot read or decode fails the gate. The listing
 # runs to a file so a find failure stops the gate, as for the cone above.
 pragma_list="$work/pragma-files"
 find src tests/unit tests/reject \( -name '*.agda' -o -name '*.lagda' -o -name '*.lagda.*' \) -print0 > "$pragma_list" \

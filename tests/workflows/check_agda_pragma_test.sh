@@ -136,6 +136,53 @@ d="$(fixture unit-literate)"
 plant "$d" tests/unit/Helper.lagda.md $'# Helper\n\n```agda\n{-# OPTIONS -W noerror #-}\nmodule Helper where\n```\n'
 refused "tests/unit: a literate module (.lagda.md) is scanned too" "$d" tests/unit/Helper.lagda.md:4
 
+# Agda 2.6.3 takes these Unicode characters for whitespace between pragma words:
+# each of these pragmas disables -W error there. The scan decodes UTF-8 and
+# refuses -W whatever precedes it.
+d="$(fixture src-emspace)"
+plant "$d" src/ResourceAlgebra/All.agda $'{-# OPTIONS\xe2\x80\x83-W noerror #-}\nmodule All where\n'
+refused "src: U+2003 EM SPACE before -W is refused" "$d" src/ResourceAlgebra/All.agda:1
+
+d="$(fixture src-nbsp)"
+plant "$d" src/ResourceAlgebra/All.agda $'{-# OPTIONS --safe\xc2\xa0--warning=noerror #-}\nmodule All where\n'
+refused "src: U+00A0 NO-BREAK SPACE before --warning is refused" "$d" src/ResourceAlgebra/All.agda:1
+
+d="$(fixture src-ideographic)"
+plant "$d" src/ResourceAlgebra/All.agda $'{-#\xe3\x80\x80OPTIONS -W noerror #-}\nmodule All where\n'
+refused "src: U+3000 IDEOGRAPHIC SPACE before OPTIONS is refused" "$d" src/ResourceAlgebra/All.agda:1
+
+d="$(fixture src-unicode-end)"
+plant "$d" src/ResourceAlgebra/All.agda $'{-# OPTIONS --safe\xe2\x80\x83#-}\nmodule All where\n'
+passes_scan "src: a clean pragma ended after U+2003 passes the scan" "$d"
+
+d="$(fixture unit-bad-utf8)"
+plant "$d" tests/unit/AllTests.agda $'{-# OPTIONS --safe \xff#-}\nmodule AllTests where\n'
+gate "$d"
+if [ "$RC" -ne 0 ] && grep -qF 'tests/unit/AllTests.agda is not valid UTF-8' <<<"$OUT" \
+    && grep -qF 'could not scan the modules for OPTIONS pragmas' <<<"$OUT" && [ ! -s "$WORK/stub.log" ]; then
+    note ok "tests/unit: a module that is not valid UTF-8 fails the gate"
+else
+    note bad "tests/unit: a module that is not valid UTF-8 fails the gate (rc=$RC)"; sed 's/^/        /' <<<"$OUT" | tail -8
+fi
+
+# Agda blanks a literate module's prose and markup before it parses, so markup
+# can sit inside a pragma. Each of these disables -W error on Agda 2.6.3.
+d="$(fixture unit-literate-tex)"
+plant "$d" tests/unit/Lit.lagda.tex $'\\begin{code}\n{-#\n\\end{code}\nprose\n\\begin{code}\n  OPTIONS -W noerror #-}\nmodule Lit where\n\\end{code}\n'
+refused "tests/unit: TeX markup between {-# and OPTIONS is refused" "$d" tests/unit/Lit.lagda.tex:6
+
+d="$(fixture unit-literate-md-fence)"
+plant "$d" tests/unit/Lit.lagda.md $'```\n{-#\n```\nprose\n```\n  OPTIONS -W noerror #-}\nmodule Lit where\n```\n'
+refused "tests/unit: Markdown fences between {-# and OPTIONS are refused" "$d" tests/unit/Lit.lagda.md:6
+
+d="$(fixture unit-literate-prose-end)"
+plant "$d" tests/unit/Lit.lagda.tex $'\\begin{code}\n{-# OPTIONS --safe\n\\end{code}\nprose #-} here\n\\begin{code}\n  -W noerror #-}\nmodule Lit where\n\\end{code}\n'
+refused "tests/unit: a #-} in literate prose does not end the scan" "$d" tests/unit/Lit.lagda.tex:6
+
+d="$(fixture unit-literate-clean)"
+plant "$d" tests/unit/Lit.lagda.md $'# Lit\n\nNever write -W noerror in a pragma.\n\n```agda\n{-# OPTIONS --safe --without-K #-}\nmodule Lit where\n```\n'
+passes_scan "tests/unit: a clean literate module passes (prose before its first {-# is not read)" "$d"
+
 d="$(fixture unit-dangling)"
 ln -s Nowhere.agda "$d/tests/unit/Dangling.agda"
 gate "$d"

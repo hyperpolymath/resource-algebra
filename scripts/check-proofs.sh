@@ -91,8 +91,8 @@ check_one() {
     # (no -W noX). Do not weaken. A module's own OPTIONS pragma could override the
     # command line (e.g. {-# OPTIONS -W noerror #-}), so a gated module that sets
     # any warning flag in a pragma fails before Agda runs. scripts/scan-agda-pragmas.pl
-    # reads the whole file, ends a pragma only where Agda does and refuses -W and
-    # every --wa... prefix of --warning. A scan that cannot run is SCAN_ERROR: it
+    # reads the whole file, decodes it as UTF-8, reads at least as much of each
+    # pragma as Agda does, and refuses -W and every --wa... prefix of --warning. A scan that cannot run is SCAN_ERROR: it
     # fails the gate for a quarantined module too, never counting as its expected
     # failure.
     agda)   pragma="$(perl "$ROOT/scripts/scan-agda-pragmas.pl" "$ROOT/$root/$rel")"; prc=$?

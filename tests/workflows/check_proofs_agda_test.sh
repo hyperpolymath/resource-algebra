@@ -118,6 +118,16 @@ module "$d" $'{-# OPTIONS --verbose=check#-}:0 -W noerror #-}\nmodule A where\n'
 run "agda: a #-} inside an option does not end the scan" 1 "$d" "OPTIONS pragma sets a warning flag"
 prover_ran "agda: that module never reaches the prover" no
 
+d="$(fixture agdaemspace)"
+module "$d" $'{-# OPTIONS\xe2\x80\x83-W noerror #-}\nmodule A where\n'
+run "agda: U+2003 EM SPACE before -W fails (Agda reads it as whitespace)" 1 "$d" "OPTIONS pragma sets a warning flag"
+prover_ran "agda: that module never reaches the prover" no
+
+d="$(fixture agdabadutf8)"
+module "$d" $'{-# OPTIONS --safe \xff#-}\nmodule A where\n'
+run "agda: a module that is not valid UTF-8 fails the gate" 1 "$d" "could not scan A.agda"
+prover_ran "agda: that module never reaches the prover" no
+
 d="$(fixture agdaquarmissing)"
 printf '%s\n' 'verification/proofs/agda|Gone.agda|quarantine|removed' >"$d/verification/proofs/agda/MANIFEST"
 run "agda: a quarantined module the scan cannot read fails the gate" 1 "$d" "pre-check could not run"
