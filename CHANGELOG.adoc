@@ -1,5 +1,28 @@
 == Changelog
 
+== 2026-11-30: ABI/FFI leftovers after the scaffold removal
+
+* `.clinerules`, `.cursorrules`, `.windsurfrules` and
+  `.github/copilot-instructions.md` no longer point agents at
+  `src/interface/abi`, `ffi` or `generated`. They say this repository has no
+  ABI or FFI, and give the estate policy if one is ever added.
+* `.github/pull_request_template.md` drops the "ABI/FFI changes validated"
+  checkbox.
+* The root `Justfile`'s `aspect` comment no longer claims the ABI/FFI-contract
+  and thread-safety aspects run. Both stay commented out in
+  `tests/aspect_tests.sh`.
+* `.machine_readable/contractiles/Justfile` is byte-identical to the root again,
+  as `docs/onboarding/llm-warmup-dev.adoc` requires. It had kept the template's
+  Zig/Idris2 `build`, `test` and `lint` comments and lacked `check-agda`.
+* `.machine_readable/ai/PLACEHOLDERS.adoc` and `build/just/provision-lib.sh`
+  no longer list removed files as where a placeholder is used, or as a path in
+  this repository.
+* Unchanged on purpose: template machinery that already handles a missing
+  `src/interface/` (`validate-template.sh`, `run-proven-suite.sh`,
+  `assess.just`, `validate.just` and their tests); estate policy and template
+  reference docs; and `TEST-NEEDS.adoc`, a dated record whose header notes the
+  removal.
+
 == 2026-11-19: Signed drift for HWM (D-1 to D-8); every receipt superseded (48 rows ungraded for now)
 
 * `src/ResourceAlgebra/Instances/SignedHWM.agda` adds `SHWM`: HWM with an

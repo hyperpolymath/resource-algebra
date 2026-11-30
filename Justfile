@@ -151,10 +151,10 @@ e2e:
 # Run aspect tests (cross-cutting concern validation)
 aspect:
     # Aspect tests validate architectural invariants:
-    #   - Thread safety (mutex in FFI modules)
-    #   - ABI/FFI contract (declarations match exports)
     #   - SPDX compliance (all files have license headers)
     #   - No dangerous patterns (believe_me, assert_total, etc.)
+    # The ABI/FFI-contract and thread-safety aspects stay commented out in
+    # tests/aspect_tests.sh: this repository has no ABI or FFI.
     bash tests/aspect_tests.sh
 
 # Run benchmarks (performance regression detection). Reports N/A until a language
