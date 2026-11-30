@@ -24,8 +24,8 @@ Initial development phase.
 * [x] The shared `hyperpolymath/prover-images` repository exists (created
   2026-11-18). Its main branch holds only the template's initial commit.
 * [ ] Publish digest-pinned Agda and Lean images to GHCR with the checker
-  baked in (owner ruling 2026-11-18). Images are drafted on an unpushed
-  branch; nothing is built in CI or published yet.
+  baked in (owner ruling 2026-11-18). Images are drafted in
+  hyperpolymath/prover-images#1; nothing is built in CI or published yet.
 * [ ] Pin the digests in `.github/workflows/proofs.yml`, print each image
   digest in the job summaries, and record a new receipt from a run on the
   merge commit.

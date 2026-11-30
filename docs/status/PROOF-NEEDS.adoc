@@ -125,10 +125,11 @@ Draft handoff (untested, not built): `docs/handoff/prover-images/README.adoc`.
 repository `hyperpolymath/prover-images` was created on 2026-11-18. Its
 main branch (`9fca86e`, as of 2026-11-30) holds only the template's initial
 commit: no image definitions, no build workflow and no published package.
-Images for Agda 2.6.4.3 and Lean 4.35.0 are drafted on a branch that has not
-been pushed. A Rocq image is only a plan, and the Rocq leg already uses the
-third-party `rocq/rocq-prover:9.3.0` image pinned by digest. No row can reach
-PWG-1 until the Agda and Lean images are published.
+Images for Agda 2.6.4.3 and Lean 4.35.0 are drafted in an open pull request,
+hyperpolymath/prover-images#1, not built or published. A Rocq image is only
+a plan, and the Rocq leg already uses the third-party
+`rocq/rocq-prover:9.3.0` image pinned by digest. No row can reach PWG-1
+until the Agda and Lean images are published.
 
 *Why not an upstream image.*
 
