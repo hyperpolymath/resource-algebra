@@ -210,7 +210,7 @@ if ! bash "$REPO_ROOT/scripts/check-no-a2ml.sh" "$REPO_ROOT" >/dev/null; then
 fi
 
 #==============================================================================
-# VALIDATION PHASE 3: REQUIRED WORKFLOWS (17 minimum)
+# VALIDATION PHASE 3: REQUIRED WORKFLOWS
 #==============================================================================
 
 echo ""
@@ -219,7 +219,6 @@ echo ""
 
 REQUIRED_WORKFLOWS=(
     "hypatia-scan.yml"
-    "codeql.yml"
     "scorecard.yml"
     "quality.yml"
     "mirror.yml"

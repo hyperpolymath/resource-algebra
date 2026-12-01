@@ -19,7 +19,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # Independent fixture requirements: deriving these from the validators would
 # let a regression in their required-workflow lists silently change the tests.
-for name in hypatia-scan codeql scorecard quality mirror instant-sync \
+for name in hypatia-scan scorecard quality mirror instant-sync \
   guix-policy security-policy wellknown-enforcement workflow-linter \
   governance secret-scanner; do
   printf '# SPDX-License-Identifier: MPL-2.0\nname: %s\n' "$name" > "$WORKFLOWS/$name.yml"
