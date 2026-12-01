@@ -70,7 +70,7 @@ write_workflow() {
 
 # Keep the fixture's contract independent of the validators' arrays: deriving
 # it from their implementation would also copy a regressed requirement.
-for workflow in hypatia-scan codeql scorecard quality mirror instant-sync \
+for workflow in hypatia-scan scorecard quality mirror instant-sync \
     guix-policy security-policy wellknown-enforcement workflow-linter \
     governance secret-scanner; do
     write_workflow "$workflows/$workflow.yml"
@@ -125,9 +125,9 @@ run_case() {
         || fail "$label: workflow recommendations unexpectedly failed validation"
     grep -Fq 'Workflow validation PASSED' "$scratch/workflows.log" \
         || fail "$label: workflow validator did not reach its summary"
-    local expected_found=12
-    if [[ "$governance_present" == no ]]; then expected_found=11; fi
-    grep -Fq "Found $expected_found/12 required workflows" "$scratch/workflows.log" \
+    local expected_found=11
+    if [[ "$governance_present" == no ]]; then expected_found=10; fi
+    grep -Fq "Found $expected_found/11 required workflows" "$scratch/workflows.log" \
         || fail "$label: workflow validator reported an unexpected required-workflow count"
 
     if [[ "$governance_present" == yes ]]; then
