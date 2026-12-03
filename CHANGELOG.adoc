@@ -1,5 +1,24 @@
 == Changelog
 
+== 2026-11-30: Proof receipt at ad2e624; run ledger as a data file; 47 rows are PWG-2ii
+
+* The run ledger moves out of `scripts/proof-receipt.sh` into the data file
+  `verification/receipts/runs.ledger`. The three rows at `201e05b` move
+  verbatim, with the state and reason main recorded for them. The file is
+  append-only: `--check` refuses a ledger that changed or dropped a row main
+  holds.
+* Standards is pinned at `b598ae8` (standards main). That pin contains
+  derived receipt states and the ledger file (standards#1675). The earlier
+  pin `f4e8304` was a standards branch commit. A receipt that is no longer
+  current is now derived `stale` or `superseded`; no row is edited by hand.
+* The receipt records `proofs.yml` run `46453453724` on main at `ad2e624`,
+  the first run that contains D-1 to D-8: Agda job `141969904035`, Rocq
+  `141969903594`, Lean `141969903745`. Each row was printed by `--run-row`
+  and appended by `--record`. The checker and reported text are copied from
+  the job logs.
+* Census: of 48 theory rows, 47 are PWG-2ii and 1 (M-2) is ungraded. D-1 to
+  D-8 have their first grade. No row is PWG-1 (PN-7).
+
 == 2026-11-19: Signed drift for HWM (D-1 to D-8); every receipt superseded (48 rows ungraded for now)
 
 * `src/ResourceAlgebra/Instances/SignedHWM.agda` adds `SHWM`: HWM with an
