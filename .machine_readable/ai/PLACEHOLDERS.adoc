@@ -53,8 +53,8 @@ sed -i "s/2026-10-14/$(date +%Y-%m-%d)/g" $(grep -rl '2026-10-14' .)
 |---|---|---|---|
 | `Resource Algebra` | Human-readable project name | `My Project` | SECURITY.md, CODE_OF_CONDUCT.md, TOPOLOGY.md, docs/status/ROADMAP.adoc (via build/templates/ROADMAP.adoc.in), Justfile, GOVERNANCE.md, MAINTAINERS.md, devcontainer.json |
 | `The parametric grade algebra shared by the hyperpolymath type family` | One-line description | `A tool for X` | README.adoc, build/container/Containerfile |
-| `RESOURCE_ALGEBRA` | Uppercase identifier (for Idris2 modules, C macros) | `MY_PROJECT` | ABI-FFI-README.md, src/interface/abi/*.idr, src/interface/ffi/*.zig |
-| `resource_algebra` | Lowercase identifier (for C symbols, filenames) | `my_project` | ABI-FFI-README.md, src/interface/ffi/*.zig |
+| `RESOURCE_ALGEBRA` | Uppercase identifier (for Idris2 modules, C macros) | `MY_PROJECT` | none since the ABI/FFI scaffold was removed (2026-11-16) |
+| `resource_algebra` | Lowercase identifier (for C symbols, filenames) | `my_project` | none since the ABI/FFI scaffold was removed (2026-11-16) |
 | `resource-algebra` | Repository name (slug) | `my-project` | CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, cliff.toml |
 | `hyperpolymath` | GitHub/GitLab org or username | `my-org` | SPDX headers, CONTRIBUTING.md, SECURITY.md, GOVERNANCE.md, MAINTAINERS.md, CODEOWNERS, mirror.yml, cliff.toml |
 | `github.com` | Git forge domain | `github.com` | CONTRIBUTING.md |
@@ -89,7 +89,7 @@ sed -i "s/2026-10-14/$(date +%Y-%m-%d)/g" $(grep -rl '2026-10-14' .)
 
 | Placeholder | Description | Example | Files |
 |---|---|---|---|
-| `MPL-2.0` | License name | `MPL-2.0` | ABI-FFI-README.md |
+| `MPL-2.0` | License name | `MPL-2.0` | none since the ABI/FFI scaffold was removed (2026-11-16) |
 | `The parametric grade algebra shared by the hyperpolymath type family` | One-line project description | `FFI bridges between languages` | `*_chora.deed` `(anchor (identity))` :one-sentence (set from `The parametric grade algebra shared by the hyperpolymath type family` by `just repo-init`) |
 | `{{OPENSSF_BP_ID}}` | OpenSSF Best Practices numeric project ID (from registering at bestpractices.dev). Optional — leave blank until registered; `just repo-init` then surfaces it in the post-init "remaining placeholders" notice as a reminder. | `1234` | README.adoc (OpenSSF Best Practices badge) |
 
@@ -156,7 +156,7 @@ Some files contain deletion instructions:
 
 | Marker | Meaning | File |
 |---|---|---|
-| `{{~ ... ~}}` | Delete this entire line after reading | ABI-FFI-README.md (line 1) |
+| `{{~ ... ~}}` | Delete this entire line after reading | none since the ABI/FFI scaffold was removed (2026-11-16) |
 
 ## Verification
 

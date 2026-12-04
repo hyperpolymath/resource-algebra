@@ -85,7 +85,7 @@ ARCHETYPE="$(deed archetype "")"
 # ---------------------------------------------------------------------------
 # Language detection. Markers at the root or one level down (workspaces). The
 # estate ABI/FFI pattern nests deeper: Idris2 to two levels down (src/abi/*.ipkg),
-# Zig to three (ffi/zig/build.zig, and resource-algebra's src/interface/ffi/build.zig:
+# Zig to three (ffi/zig/build.zig, and the template's src/interface/ffi/build.zig, which this repository removed:
 # 74 repos have their only build.zig at that depth, measured 2026-09-30).
 # Order matters only for display. `docs` is reported when nothing else is.
 first() { find . -maxdepth "${2:-2}" -not -path './.git/*' -not -path '*/node_modules/*' -not -path './target/*' -name "$1" -print -quit 2>/dev/null; }
