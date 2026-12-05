@@ -405,3 +405,42 @@ pk-mono {a} {b} p = ≤ᵈ→≼ (pk a) b (_≤_.unle p)
 
 pk-≼→≤ : ∀ {a b} → pk a ≼d pk b → a ≤ b
 pk-≼→≤ {a} {b} e = le (≼→≤ᵈ (pk a) b e)
+
+----------------------------------------------------------------------
+-- Negation (the loop grade of signed drift, and the trough)
+negℤ : Int → Int
+negℤ x = dn x ⊖ up x
+
++ℤ-inverseʳ : ∀ x → x +ℤ negℤ x ≡ pos 0
++ℤ-inverseʳ x =
+  trans (+ℤ-⊖ʳ x (dn x) (up x))
+        (⊖-≡ (up x + dn x) (dn x + up x) 0 0
+             (trans (+-identityʳ (up x + dn x)) (+-comm (up x) (dn x))))
+
+negℤ-⊖ : ∀ a b → negℤ (a ⊖ b) ≡ b ⊖ a
+negℤ-⊖ a b =
+  ⊖-≡ (dn (a ⊖ b)) (up (a ⊖ b)) b a
+      (trans (sym (cross a b)) (+-comm (up (a ⊖ b)) b))
+
+negℤ-+ℤ : ∀ x y → negℤ (x +ℤ y) ≡ negℤ x +ℤ negℤ y
+negℤ-+ℤ x y =
+  trans (negℤ-⊖ (up x + up y) (dn x + dn y))
+        (sym (+ℤ-⊖ (dn x) (up x) (dn y) (up y)))
+
+-- Adding a finite drift can be undone, so it reflects the order.
+module _ where
+  private
+    module D  = ResourceAlgebra Drift-RA
+    module DS = IsSeqMonoid (ResourceAlgebra.seq Drift-RA)
+    module DO = IsOrdered (IsDioid.ordered Drift-dioid)
+
+  +d-undo : ∀ a y → (a +d fin y) +d fin (negℤ y) ≡ a
+  +d-undo a y =
+    trans (DS.assoc a (fin y) (fin (negℤ y)))
+    (trans (cong (λ z → a +d fin z) (+ℤ-inverseʳ y)) (DS.unitʳ a))
+
+  ≼d-cancelʳ : ∀ a b y → (a +d fin y) ≼d (b +d fin y) → a ≼d b
+  ≼d-cancelʳ a b y h =
+    subst (λ z → z ≼d b) (+d-undo a y)
+      (subst (λ z → ((a +d fin y) +d fin (negℤ y)) ≼d z) (+d-undo b y)
+             (DO.⊗-monoʳ (fin (negℤ y)) h))

@@ -58,7 +58,7 @@ dependent type theories (§8.3).
 -W error -i src`, and every module also
 declares `--exact-split --no-sized-types --no-guardedness` (the estate
 strict flag set, from main #21) over `src/ResourceAlgebra/All.agda`, the unit tests
-(`tests/unit/AllTests.agda`) and the twenty-three expected rejections. A rejection
+(`tests/unit/AllTests.agda`) and the twenty-six expected rejections. A rejection
 must fail at its invalid declaration with the message its `-- EXPECT:` line
 names. A refusal with any other message fails the gate, and so does any
 warning, `UnsupportedIndexedMatch` included. Until 2026-11-16 the gate
@@ -95,7 +95,7 @@ receipts for the canonical profile. On 2026-11-09, `_≤_` and the
 constructor-injectivity lemmas were restated so that the core checks under
 `--cubical-compatible` with no `UnsupportedIndexedMatch` warning. The
 statements of the theorems below did not change.
-* *Expected rejections.* Twenty-three claims must be refused, each with the
+* *Expected rejections.* Twenty-six claims must be refused, each with the
 message its `-- EXPECT:` line names. Those messages are:
 `min m n != max m n`, `p != zero`, `suc _ != zero`, `max m n != m + n`,
 `max p₁ (n₁ + p₂) != p₁ + p₂`, `3 != 5`, `inf != fin 3`, `… != bot`,
@@ -108,6 +108,9 @@ The seven controls of D-1 to D-5 are refused with `Drift.−∞ !=`
 (SHWMZeroIsOne), `1 != 0` (SHWMAnnihilates), `0 != 1` (SHWMPrefixKeepsPeak
 and ClampIsStrict), `!= … Drift.−∞` (EmbedPreservesZero), `2 != 1`
 (SHWMSyncAbove) and `⊤ !=< ⊥` (SignedDriftExceedsPeak).
+The control of D-10 is refused with `2 != 1 of type Nat` (SHWMStarGains),
+and the two controls of T-3 with `3 != 2 of type Nat`
+(TroughTripleSuffices) and `3 != 1 of type Nat` (TroughNaiveEntry).
 These are controls for the PROVEN rows. They are not themselves theorems.
 
 == Recheck legs (every row)
@@ -120,6 +123,9 @@ run of all three legs on a commit that contains them.
 P-1 to P-4 and K-1 to K-4 are re-proved in both legs in the same way.
 D-1 to D-8 are re-proved in both legs in the same way, and the receipt
 below records a run of all three legs on a commit that contains them.
+D-9, D-10 and T-1 to T-5 are re-proved in both legs in the same way. No
+recorded run contains them yet, so they are ungraded until a `proofs.yml`
+run on main is recorded (see Census).
 
 [cols="1,1,1,1,2",options="header"]
 |===
@@ -376,6 +382,13 @@ equations as Lean's `or`/`and` and Rocq's `orb`/`andb`.
 | D-6 | `SHWM-no-fixpoint`, `SHWM-no-star` | `SHWM_no_fixpoint`, `SHWM_no_star` | the same names
 | D-7 | `speak-lax`, `speak-embed` | `speakLax`, `speak_embed` | `speak_lax`, `speak_embed`
 | D-8 | `bic-𝟙`, `bic-·`, `bic-injective`, `bic-onto`, `bic-HWM`, `HWM-bic` | `bic_one`, `bic_mul`, `bic_injective`, `bic_onto`, `bic_HWM`, `HWM_bic` | the same names
+| D-9 | `IsStarOn`, `NoGain`, `cap`, `star-s`, `SHWM-star-on` | `IsStarOn`, `NoGain`, `cap`, `starS`, `SHWM_star_on` | `IsStarOn`, `NoGain`, `capS`, `starS`, `SHWM_star_on`
+| D-10 | `fixpoint-no-gain`, `SHWM-no-fixpoint-gain`, `SHWM-fixpoint-iff` | `fixpoint_no_gain`, `SHWM_no_fixpoint_gain`, `SHWM_fixpoint_iff` | the same names
+| T-1 | `Prod`, `Prod-dioid`, `Prod-ordered`, `Trough`, `Trough-dioid`, `Trough-ordered` | `ProdRA`, `ProdRA_dioid`, `Trough`, `Trough_dioid`, `Trough_ordered` | `Prod`, `Prod_dioid`, `Trough`, `Trough_dioid`, `Trough_ordered`
+| T-2 | `π₁`, `π₂`, `run-hom`, `mirror-hom`, `to-HWM` | `pi1`, `pi2`, `run_hom`, `mirror_hom`, `to_HWM` | the same names
+| T-3 | `triple-⊕`, `same-triple`, `entries-differ`, `no-triple-seq` | `triple_add`, `same_triple`, `entries_differ`, `no_triple_seq` | the same names
+| T-4 | `walk-split`, `walk-++`, `peak-bound`, `entry-bound` | `walk_split`, `walk_app`, `peak_bound`, `entry_bound` | the same names
+| T-5 | `Prog`, `grade`, `Runs`, `run-sound`, `safe-entry`, `safe-peak` | `Prog`, `pgrade`, `Runs`, `run_sound`, `safe_entry`, `safe_peak` | the same names
 |===
 
 C-4b's carrier is `Grade` in Agda and `DGrade` in Lean and Rocq; the join
@@ -428,6 +441,19 @@ in `Set`. Their equality fields live in the universes described above.
 `bic-onto` retains the finite-drift premise; `HWM-bic` retains `b ≤ a`.
 Lean uses definitions and Rocq closes them with `Defined`, so callers can
 project and reduce the witnesses without a choice axiom.
+
+D-9, D-10 and T-1 to T-5 have these residual differences:
+
+* `SHWM-fixpoint-iff` is a pair of functions over `Σ` in Agda and an `Iff`
+over `∃` in Lean and Rocq. `no-triple-seq` refutes a `Σ` in Agda and an
+`∃` in Lean and Rocq. Each direction says the same thing.
+* The product is `Prod` in Agda and Rocq and `ProdRA` in Lean, so that it
+does not shadow Lean's own `Prod`. A step of a walk is `step` in Agda and
+`tstep` in Lean and Rocq (Rocq already has a constructor `step`).
+* T-4 and T-5 state their bounds in the drift order in Agda and Lean
+(`fin (sum u) ≼d pk p`) and in `Z` in Rocq (`zsum u <= Z.of_nat p`); the
+two say the same for finite drifts, which is all a walk has. Lean negates
+with `ineg` (Agda `negℤ`), Rocq with `Z.opp`.
 
 E-1, E-2 and E-3 have these residual differences:
 
@@ -1002,10 +1028,91 @@ is drift ≥ 0: `embed` lands there, and every such pair comes from HWM.
 | `PROVEN` (`bic-𝟙`, `bic-·`, `bic-injective`, `bic-onto`, `bic-HWM`,
 `HWM-bic`)
 | ungraded
+
+| D-9
+| SHWM has a loop grade on the bodies that do not gain (drift ≤ 0), with
+the star laws restricted to them (`IsStarOn`, Star.agda). It is
+star-s a = 𝟙 ⊕ cap (peak a), where cap p has peak p and drift −∞: a body
+that does not gain never climbs above its own peak again, and doing nothing
+ends at 0. The least-fixed-point laws hold for any body; the unfolding law
+needs drift ≤ 0. No top is needed.
+| `PROVEN` (`IsStarOn`, `NoGain`, `cap`, `star-s`, `SHWM-star-on`)
+| ungraded
+
+| D-10
+| And for no other body: the loop equation 𝟙 ⊕ (a ⊗ s) ≡ s has a solution
+exactly when a does not gain. A body that gains has no fixed point at all
+(D-6 is the body that gains 1), so D-9 is defined on the largest set it
+can be.
+| `PROVEN` (`fixpoint-no-gain`, `SHWM-no-fixpoint-gain`,
+`SHWM-fixpoint-iff`); control `tests/reject/SHWMStarGains.agda`
+| ungraded
 |===
 
-What D-1 to D-8 do not cover is under Open: the trough (option B below),
-a loop grade, and adoption by occupancy-types.
+What D-1 to D-10 do not cover is under Open: tightness of the trough's
+entry, a loop grade for the trough, and adoption by occupancy-types.
+
+== The trough (Product.agda, Instances/Trough.agda)
+
+A term that consumes needs live state on entry. SHWM records how far a run
+climbs above its entry level, not how far it falls below it. The trough
+grade is a pair of SHWM grades: the run, and its mirror (every step
+negated). The peak of the mirror is the entry the run needs. The drift of
+the mirror is minus the lowest drift over the alternatives, which is what
+the earlier (peak, trough, drift) proposal lost (T-3). `Instances.HWM` and
+`Instances.SignedHWM` are unchanged. Using the trough as a typing rule
+belongs to occupancy-types (IS-NOT); these rows state the algebra and its
+soundness only.
+
+[cols="1,4,2,1",options="header"]
+|===
+| ID | Claim | Agda (§5) | pwg
+
+| T-1
+| The product of two resource algebras (componentwise operations) is a
+`ResourceAlgebra`, `IsDioid` when both factors are, and `IsOrdered` when
+both are; its order is componentwise. `Trough` is the product of SHWM with
+itself, so it is a dioid and ordered.
+| `PROVEN` (`Prod`, `Prod-dioid`, `Prod-ordered`, `Trough`,
+`Trough-dioid`, `Trough-ordered`)
+| ungraded
+
+| T-2
+| Both projections are strict morphisms, so the run (`run-hom`) and its
+mirror (`mirror-hom`) are strict into SHWM. HWM is reached by the lax clamp
+of D-3 after the run: `to-HWM` is lax.
+| `PROVEN` (`π₁`, `π₂`, `run-hom`, `mirror-hom`, `to-HWM`)
+| ungraded
+
+| T-3
+| No sequence operation on (peak, drift, entry) triples is sound. The
+triple follows alternatives (each part is a max), but "lose 1 or gain 1"
+and "gain 1, or lose 1 then gain 1" have the same triple and need entries
+3 and 2 after losing 2 more.
+| `PROVEN` (`triple-⊕`, `same-triple`, `entries-differ`,
+`no-triple-seq`); controls `tests/reject/TroughTripleSuffices.agda`,
+`tests/reject/TroughNaiveEntry.agda`
+| ungraded
+
+| T-4
+| A walk (a list of integer steps) graded step by step never climbs above
+its peak and never falls more than its entry below its start: every prefix
+sum s satisfies s ≤ peak and −s ≤ entry.
+| `PROVEN` (`walk-split`, `walk-++`, `peak-bound`, `entry-bound`)
+| ungraded
+
+| T-5
+| For programs built from steps, `skip`, sequence and alternatives, every
+run is below the program's grade (`run-sound`). So a program started
+with at least `entry` of live state never goes below zero on any run, at
+any point (`safe-entry`), and never climbs above its peak (`safe-peak`).
+| `PROVEN` (`Prog`, `grade`, `Runs`, `run-sound`, `safe-entry`,
+`safe-peak`)
+| ungraded
+|===
+
+Whether `entry` is tight (the least live state with which every run is
+safe) is not proved; T-5 shows only that it suffices.
 
 == Correspondences with other repositories (not graded)
 
@@ -1059,29 +1166,18 @@ Questions, Evidence and Diamond are not instantiated. `unit-top-star` and
 commutes; that is not checked.
 * A loop grade for occupancy. HWM has no star (K-2) and no HWM with a top is
 defined. It belongs with occupancy-types' own algebra (H-2).
-* The trough of a signed run (option B). A term that consumes needs live
-state on entry. SHWM bounds the peak above the entry level and does not
-record how far below it a run goes, so it cannot say that a run never takes
-the live state below zero. The proposal is a third component: the trough
-t ≤ 0, the lowest level relative to entry, with t ≤ drift ≤ peak and the
-trough of a ; b = min (trough a) (drift a + trough b). For a deterministic
-walk, −t is the peak of the mirrored run and the triple records its prefix
-extrema. The proposed alternative operation ⊕ = (max, min, max), in
-(peak, trough, drift) order, forgets the smaller branch drift. It cannot
-give a sound entry requirement after a suffix: choosing drift −1 or +1,
-then taking a suffix with trough −2, can reach −3, while that summary
-reports −1. Alternatives are therefore excluded from the entry-safety
-claim; supporting them requires retaining a lower bound on branch drift
-and using it in the sequence trough bound. Forgetting the trough recovers
-the SHWM summary, but does not establish entry safety. For deterministic
-sequences, the entry requirement −t is a typing precondition, which
-belongs to occupancy-types (IS-NOT), so it is written up here and not
-built. Whether to build it is an owner call.
+* Tightness of the trough's entry. T-5 shows that `entry` of live state
+suffices for every run of a program. That it is the least such amount is
+not proved.
+* A loop grade for the trough is not defined. A walk whose drift is not
+zero gains in one of its two halves, so D-10 applied to that half rules
+out a fixed point for it. That consequence is not stated as a theorem here.
 * Signed drift in occupancy-types. That repository imports `Instances.HWM`
-(H-2). Using `SHWM` there, or the trough, would be its own change, made
-there.
-* A loop grade for signed drift. SHWM has no star (D-6), and no SHWM with a
-top is defined.
+(H-2). Using `SHWM` there, or the trough (T-1 to T-5) as its entry rule,
+would be its own change, made there. It stays a proposal here.
+* A loop grade for signed drift on every body. SHWM has no star (D-6), and
+none can exist for a body that gains (D-10). D-9 is the partial loop grade
+on the rest; no top is needed for it, and none is defined.
 * No law here relates `star` to `_∥_`, and no morphism is shown to preserve
 either. `peak-lax` is not checked against `_∥h_` and `tPar`.
 * Which exchange law (P-1) a cut needs is a question for K-CUT-LOSS in
