@@ -94,23 +94,29 @@ receipt_claims() {
     printf '%s|proven|theorem|re-proved|RECONCILED|re-proved|RECONCILED||\n' "$id"
   done
   printf '%s\n' "M-2|open|theorem|unavailable||re-proved|LEAN-CHECKED|the statement names tropical-types' Lean instance, which Rocq cannot import|"
-  for id in H-1 H-3 N-1 Q-1 Q-2 Q-3 Q-4 E-1 E-2 E-3 F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 S-1 S-2 S-3 S-4 P-1 P-2 P-3 P-4 K-1 K-2 K-3 K-4 D-1 D-2 D-3 D-4 D-5 D-6 D-7 D-8; do
+  for id in H-1 H-3 N-1 Q-1 Q-2 Q-3 Q-4 E-1 E-2 E-3 F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 S-1 S-2 S-3 S-4 P-1 P-2 P-3 P-4 K-1 K-2 K-3 K-4 D-1 D-2 D-3 D-4 D-5 D-6 D-7 D-8 D-9 D-10 T-1 T-2 T-3 T-4 T-5; do
     printf '%s|proven|theorem|re-proved|RECONCILED|re-proved|RECONCILED||\n' "$id"
   done
 }
 
 
-# The three runs at 201e05b predate rows D-1 to D-8, so they did not check
-# them.  Each is listed under the rows it did check only: a row's lineage
-# never names a run that did not check it.  M-2 has a Lean leg only.  Remove
+# The three runs at 201e05b predate rows D-1 to D-8, and the three at
+# ad2e624 predate D-9, D-10 and T-1 to T-5, so they did not check them.
+# Each is listed under the rows it did check only: a row's lineage never
+# names a run that did not check it.  M-2 has a Lean leg only.  Remove
 # a row here when its run is replaced by a current one.
 receipt_run_scope() {
   local u=https://github.com/hyperpolymath/resource-algebra/actions/runs/44435465068/job
   local old='C-1 C-2 C-3 C-4a C-4b L-1 M-1 H-1 H-3 N-1 Q-1 Q-2 Q-3 Q-4 E-1 E-2 E-3 F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 S-1 S-2 S-3 S-4 P-1 P-2 P-3 P-4 K-1 K-2 K-3 K-4'
+  local v=https://github.com/hyperpolymath/resource-algebra/actions/runs/46453453724/job
+  local d="$old D-1 D-2 D-3 D-4 D-5 D-6 D-7 D-8"
   cat <<ROWS
 agda|$u/135263084676|$old
 rocq|$u/135263084711|$old
 lean|$u/135263084426|$old M-2
+agda|$v/141969904035|$d
+rocq|$v/141969903594|$d
+lean|$v/141969903745|$d M-2
 ROWS
 }
 

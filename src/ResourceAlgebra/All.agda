@@ -21,3 +21,5 @@ import ResourceAlgebra.Parallel
 import ResourceAlgebra.Star
 import ResourceAlgebra.Drift
 import ResourceAlgebra.Instances.SignedHWM
+import ResourceAlgebra.Product
+import ResourceAlgebra.Instances.Trough
