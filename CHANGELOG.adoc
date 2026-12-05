@@ -1,5 +1,27 @@
 == Changelog
 
+== 2026-12-05: Partial loop grade for signed drift (D-9, D-10); the trough (T-1 to T-5)
+
+* D-9: `Star.agda` gains `IsStarOn`, the star laws for the bodies that
+  satisfy a predicate. SHWM has one on the bodies that do not gain (drift at
+  most 0): star-s a = 𝟙 ⊕ cap (peak a). No top is needed.
+* D-10: the loop equation of a body has a solution exactly when the body
+  does not gain (`SHWM-fixpoint-iff`). D-6 is the case drift 1.
+* T-1 to T-5: `Product.agda` (the product of two algebras) and
+  `Instances/Trough.agda`, option B of the trough: a pair of SHWM grades,
+  the run and its mirror. Strict projections, HWM by the lax clamp; no
+  sequence on (peak, drift, entry) triples is sound (T-3); walks respect
+  their peak and entry (T-4); for programs with sequence and alternatives
+  every run is below the grade, so entry and peak are safe (T-5).
+  `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+* Three new expected rejections (26 in all): `SHWMStarGains`,
+  `TroughTripleSuffices`, `TroughNaiveEntry`.
+* Rocq and Lean legs re-prove every new row by hand. Lean core only, no
+  Mathlib: 168 of 168 printed theorems depend on no axiom.
+* Receipt: the runs at `ad2e624` are now derived `stale` and scoped to the
+  48 rows they checked. All 55 rows are ungraded until a run on main that
+  contains the new rows is recorded.
+
 == 2026-11-30: Proof receipt at ad2e624; run ledger as a data file; 47 rows are PWG-2ii
 
 * The run ledger moves out of `scripts/proof-receipt.sh` into the data file

@@ -16,8 +16,14 @@ asserted. The values, weakest first, are `ungraded`, `3`, `2i`, `2ii` and
 
 == Census
 
-Out of 48 theory rows: PWG-1: 0 · PWG-2ii: 47 · PWG-2i: 0 · PWG-3: 0 ·
-ungraded: 1 (M-2). The proof receipt
+Out of 55 theory rows: PWG-1: 0 · PWG-2ii: 0 · PWG-2i: 0 · PWG-3: 0 ·
+ungraded: 55. D-9, D-10 and T-1 to T-5 (2026-12-05) changed the inputs of
+every leg, so the runs at `ad2e624` no longer describe the tree and are
+derived `stale`; each is now listed under the 48 rows it checked only. Every
+row is ungraded until a `proofs.yml` run on main that contains the new rows
+is recorded with `--record`, as happened for D-1 to D-8 (see the next
+paragraphs). Before this change the count was: out of 48 theory rows,
+PWG-2ii: 47, ungraded: 1 (M-2). The proof receipt
 (`verification/receipts/resource-algebra-proofs_praxis.deed`) names source
 commit `ad2e624df0153e1ef63dcb84d7213d6bfb6a2ab2`, the head of main on
 2026-11-30, whose `proofs.yml` run `46453453724` passed all three legs. The

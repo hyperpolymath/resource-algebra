@@ -29,8 +29,18 @@ Initial development phase.
 * [ ] Pin the digests in `.github/workflows/proofs.yml`, print each image
   digest in the job summaries, and record a new receipt from a run on the
   merge commit.
-* Until then the 47 graded rows stay PWG-2ii. Detail and rejected alternatives:
+* Until then rows graded by a recorded run are at most PWG-2ii. Detail and rejected alternatives:
   `docs/status/PROOF-NEEDS.adoc`, PN-7.
+
+=== Receipt for D-9, D-10 and T-1 to T-5 (next)
+* [x] D-9, D-10 (partial loop grade for signed drift) and T-1 to T-5 (the
+  trough, option B) proved in Agda and rechecked in Rocq and Lean
+  (2026-12-05).
+* [ ] After merge, record the first `proofs.yml` run on main that contains
+  them (`--run-row`, then `--record`). Until then all 55 rows are ungraded.
+* [ ] Tightness of `entry` (T-5 shows it suffices, not that it is least).
+* [ ] occupancy-types: adopting the trough as its entry rule is that
+  repository's call; it stays a proposal here.
 
 == Future Directions
 
