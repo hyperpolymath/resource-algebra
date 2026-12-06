@@ -1,40 +1,134 @@
 == Changelog
 
-== 2026-11-18 — The run ledger is a data file; receipt states are derived
+== 2026-12-05: Partial loop grade for signed drift (D-9, D-10); the trough (T-1 to T-5)
 
-* The run ledger moved out of `scripts/proof-receipt.sh` into
-  `verification/receipts/runs.ledger`, one run of one leg a line. It is
-  append-only: `--check` refuses a ledger that changed, moved or dropped a
-  row the default branch holds. A row is data, so a later change to a hook
-  cannot re-describe a past run.
-* `scripts/proof-receipt.sh --record` adds a run: it checks the rows, writes
-  the receipt they give and appends them, or does none of it.
-* A receipt's state is derived by the shared generator (owner ruling
-  2026-11-18): `stale` once a leg's inputs change, `superseded` once a newer
-  run of the leg is recorded. A pull request that changes a leg's inputs now
-  runs `--write` and edits no ledger row.
-* The shared generator is pinned at standards `745fc744`, the merge of
-  metadatastician/standards#1675.
-* The receipt itself is unchanged, byte for byte: 31 theory rows are PWG-2ii
-  and 1 (M-2) is ungraded, at source commit `c31bf1a`.
+* D-9: `Star.agda` gains `IsStarOn`, the star laws for the bodies that
+  satisfy a predicate. SHWM has one on the bodies that do not gain (drift at
+  most 0): star-s a = 𝟙 ⊕ cap (peak a). No top is needed.
+* D-10: the loop equation of a body has a solution exactly when the body
+  does not gain (`SHWM-fixpoint-iff`). D-6 is the case drift 1.
+* T-1 to T-5: `Product.agda` (the product of two algebras) and
+  `Instances/Trough.agda`, option B of the trough: a pair of SHWM grades,
+  the run and its mirror. Strict projections, HWM by the lax clamp; no
+  sequence on (peak, drift, entry) triples is sound (T-3); walks respect
+  their peak and entry (T-4); for programs with sequence and alternatives
+  every run is below the grade, so entry and peak are safe (T-5).
+  `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+* Three new expected rejections (26 in all): `SHWMStarGains`,
+  `TroughTripleSuffices`, `TroughNaiveEntry`.
+* Rocq and Lean legs re-prove every new row by hand. Lean core only, no
+  Mathlib: 168 of 168 printed theorems depend on no axiom.
+* Receipt: the runs at `ad2e624` are now derived `stale` and scoped to the
+  48 rows they checked. All 55 rows are ungraded until a run on main that
+  contains the new rows is recorded.
 
-== 2026-11-18 — Proof receipt at c31bf1a, with the Lean legs under lake; 31 rows are PWG-2ii again
+== 2026-11-30: Proof receipt at ad2e624; run ledger as a data file; 47 rows are PWG-2ii
+
+* The run ledger moves out of `scripts/proof-receipt.sh` into the data file
+  `verification/receipts/runs.ledger`. The three rows at `201e05b` move
+  verbatim, with the state and reason main recorded for them. The file is
+  append-only: `--check` refuses a ledger that changed or dropped a row main
+  holds.
+* Standards is pinned at `b598ae8` (standards main). That pin contains
+  derived receipt states and the ledger file (standards#1675). The earlier
+  pin `f4e8304` was a standards branch commit. A receipt that is no longer
+  current is now derived `stale` or `superseded`; no row is edited by hand.
+* The receipt records `proofs.yml` run `46453453724` on main at `ad2e624`,
+  the first run that contains D-1 to D-8: Agda job `141969904035`, Rocq
+  `141969903594`, Lean `141969903745`. Each row was printed by `--run-row`
+  and appended by `--record`. The checker and reported text are copied from
+  the job logs.
+* Census: of 48 theory rows, 47 are PWG-2ii and 1 (M-2) is ungraded. D-1 to
+  D-8 have their first grade. No row is PWG-1 (PN-7).
+
+== 2026-11-30: ABI/FFI leftovers after the scaffold removal
+
+* `.clinerules`, `.cursorrules`, `.windsurfrules` and
+  `.github/copilot-instructions.md` no longer point agents at
+  `src/interface/abi`, `ffi` or `generated`. They say this repository has no
+  ABI or FFI, and give the estate policy if one is ever added.
+* `.github/pull_request_template.md` drops the "ABI/FFI changes validated"
+  checkbox.
+* The root `Justfile`'s `aspect` comment no longer claims the ABI/FFI-contract
+  and thread-safety aspects run. Both stay commented out in
+  `tests/aspect_tests.sh`.
+* `.machine_readable/contractiles/Justfile` is byte-identical to the root again,
+  as `docs/onboarding/llm-warmup-dev.adoc` requires. It had kept the template's
+  Zig/Idris2 `build`, `test` and `lint` comments and lacked `check-agda`.
+* `.machine_readable/ai/PLACEHOLDERS.adoc` and `build/just/provision-lib.sh`
+  no longer list removed files as where a placeholder is used, or as a path in
+  this repository.
+* Unchanged on purpose: template machinery that already handles a missing
+  `src/interface/` (`validate-template.sh`, `run-proven-suite.sh`,
+  `assess.just`, `validate.just` and their tests); estate policy and template
+  reference docs; and `TEST-NEEDS.adoc`, a dated record whose header notes the
+  removal.
+
+== 2026-11-19: Signed drift for HWM (D-1 to D-8); every receipt superseded (48 rows ungraded for now)
+
+* `src/ResourceAlgebra/Instances/SignedHWM.agda` adds `SHWM`: HWM with an
+  integer drift (or −∞), for terms that consume live state.
+  `Instances.HWM` is unchanged. `src/ResourceAlgebra/Drift.agda` adds its
+  drift carrier, the max-plus dioid on ℤ ∪ {−∞}, with its own integers.
+* What holds: SHWM is a dioid and ordered (D-1); 𝟘 absorbs on the left
+  (D-2); HWM embeds by a lax map that preserves ⊗, with a lax retraction
+  `clampG` (D-3); `SyncBelow` holds (D-5); `peak` is lax into MaxPlus
+  (D-7); on finite drift the sequence is the bicyclic monoid, and HWM is its
+  part with drift ≥ 0 (D-8).
+* What fails, each with a witness: 𝟘 ≢ 𝟙 and SHWM is not annihilating
+  (D-2); no strict map HWM → SHWM exists, and `clampG` is not strict (D-3);
+  a prefix can lower the peak (D-4); `SyncAbove` fails (D-5); no star (D-6).
+* Seven expected rejections are added (23 in all).
+* The Rocq and Lean legs re-prove the eight rows by hand. Checked before
+  the pull request, not as receipts: Agda 2.6.3, Lean 4.35.0 (147 of 147
+  printed theorems axiom-free) and Coq 8.18.0 on a copy (137 of 137 closed).
+* All three runs at `201e05b` are `superseded` in the ledger of
+  `scripts/proof-receipt.sh`, and limited to the rows they checked. The
+  receipt is regenerated with source commit `7ab9840`. All 48 theory rows
+  are ungraded until the first `proofs.yml` run on main that contains this
+  change is recorded.
+* Not built: the trough (option B, a proposal in `PROOF-STATUS.adoc`, Open),
+  and any change in occupancy-types (H-2 stays OPEN there).
+
+== 2026-11-19 — Proof receipt at 201e05b, the merge of #58; 39 rows are PWG-2ii
 
 * `verification/receipts/resource-algebra-proofs_praxis.deed` now describes
-  source commit `c31bf1a` (the merge of #53), from `proofs.yml` run
-  `44324353274`: Agda job `134871496782`, Rocq `134871496777`, Lean
-  `134871496113`. All three legs have a current receipt. Of 32 theory rows,
-  31 are PWG-2ii and 1 (M-2) is ungraded, derived by the pinned reader.
-* The Lean receipt is the first from a build under `lake`: the leg and the
-  M-2 bridge, with the tropical-types import at `f2e465c`. The run at
-  `15fa113` moves to the earlier receipts in `PROOF-STATUS.adoc`.
-* No row is PWG-1 and PN-7 stays open: only the Rocq receipt names an
-  image. The Agda and Lean checkers are installed at run time in base
-  images pinned by digest, which the owner ruled is not isolation.
-* `scripts/proof-receipt.sh` pins the shared generator at standards
-  `146fb8f8`, the merge of metadatastician/standards#1671 on standards main.
-  The four pinned files are unchanged from the branch commit `f4e83044`
-  (same SHA256), so the receipt format is the same.
+  source commit `201e05b` (the merge of #58), from `proofs.yml` run
+  `44435465068` on main: Agda job `135263084676`, Rocq `135263084711`, Lean
+  `135263084426`. The `Proofs verdict` job and the coverage-exemption job
+  passed in the same run. Each ledger row was printed by
+  `scripts/proof-receipt.sh --run-row`.
+* Census: of 40 theory rows, 39 are PWG-2ii and 1 (M-2) is ungraded. P-1 to
+  P-4 and K-1 to K-4 have their first grade. No row is PWG-1: only the Rocq
+  job runs in an image that ships its checker (PN-7).
+* This is the first receipt of the Lean leg and the M-2 bridge under `lake`.
+* The three runs at `15fa113` leave the ledger and are listed under "Earlier
+  receipts" in `PROOF-STATUS.adoc`. The `receipt_run_scope` hook that
+  limited them to the rows they checked is removed with them.
+
+== 2026-11-19 — Parallel composition and the loop grade (P-1 to P-4, K-1 to K-4); every receipt superseded (40 rows ungraded for now)
+
+* `src/ResourceAlgebra/Parallel.agda` adds the `IsParallel` layer: a
+  commutative monoid on `𝟙` that distributes over ⊕. Two exchange laws,
+  `SyncBelow` and `SyncAbove`, relate it to ⊗ and are stated apart. Work
+  (`_∥_` = ⊗ in a dioid with a commutative ⊗; Loss and MaxPlus) has both.
+  MaxPlus span (`tPar`, max) has `SyncAbove` only. HWM (`_∥h_`, the sum) has
+  `SyncBelow` only.
+* `src/ResourceAlgebra/Star.agda` adds the `IsStar` layer (Kozen's axioms).
+  An algebra whose `𝟙` is greatest has the star `star a` = `𝟙` (Loss).
+  MaxPlus and HWM have no star. `Instances/MaxPlusTop.agda` adds a top to
+  MaxPlus; it is an annihilating dioid with a star, and MaxPlus embeds in it
+  by a strict, injective morphism.
+* Three expected rejections are added (16 in all): `SpanSyncBelow`,
+  `HWMSyncAbove` and `MaxPlusLoopBounded`.
+* The Rocq and Lean legs re-prove the eight rows by hand. Checked before
+  the pull request, not as receipts: Agda 2.6.3, Lean 4.35.0 (116 of 116
+  printed theorems axiom-free) and Coq 8.18.0 on a copy (106 of 106 closed).
+* The Agda and Rocq inputs changed, so their runs at `15fa113` are
+  `superseded` in the ledger of `scripts/proof-receipt.sh`; the Lean run
+  already was. The receipt is regenerated with source commit `c31bf1a`. Of
+  40 theory rows, all 40 are ungraded until the first `proofs.yml` run on
+  main that contains this change is recorded.
 
 == 2026-11-18 — Lean leg and M-2 bridge under lake; the Lean receipt is superseded (31 rows PWG-2i for now)
 
@@ -119,8 +213,8 @@
   `pull_request_target`: a pull request that touches a gate file fails
   `guard / check` until the owner applies the label `gate-change-approved`. The
   guard is not a required context yet. Both callers pin
-  hyperpolymath/proven-cicd-and-workflows at `4e9e680b0dfd842a457cf23271f9e005a88f766c`,
-  the squash commit of hyperpolymath/proven-cicd-and-workflows#139 on its `main`;
+  hyperpolymath/proven-cicd-and-workflows at `a0760cea695a815a96b3944f3d03ee015da856d0`,
+  a commit on the suite's `main` (hyperpolymath/proven-cicd-and-workflows#164: emoji-safe status descriptions, retry with back-off on API rate limits, a per-commit concurrency group, a sweep that stops when limited);
   `actions.lock` is edited by hand to match (`gh actions-lock` v0.2.0 cannot lock
   cross-repository reusable workflows) and `scripts/check-lock-sync.sh` is the
   authority. `tests/workflows/squabble_gate_test.sh` section 5b asserts the new
@@ -176,6 +270,61 @@
   claim. `src/interface` is on a declared shrink-only pending list until #40.
 * `tests/workflows/ci_gate_test.sh`: positive control, four negative cases,
   `needs:` drift and a planted-runtime-code case.
+
+== 2026-11-16 — Port of the template's open PR #421 (f846da9) and proof wording
+
+* `CLAUDE.md`: the Rust row of the Proofs table names Creusot with Pearlite
+  contracts, and Verus, and a paragraph says to name all three in Rust
+  verification plans. The block is hand-authored below the generated
+  `ARRIVAL-PACK` region, so it is edited in place; `generate.sh` and
+  `verify.sh` agree with the file.
+* `build/just/container.just` and `build/container/stapeln/ct-build.sh`
+  refuse a container engine other than podman, nerdctl or docker (exit 2).
+  `tests/workflows/container_engine_test.sh` covers it and runs in
+  `estate-rules.yml`.
+* `scripts/check-agda.sh` refuses, before Agda runs, an `OPTIONS` pragma that
+  sets a warning flag in any module the gate checks (`src/`, `tests/unit`,
+  `tests/reject`): `-W`, `--warning`, and every abbreviation of `--warning`
+  that Agda accepts (`--warn`, `--wa`, ...), read across a pragma split over
+  lines. `scripts/check-proofs.sh` does the same for its agda branch and
+  passes `-W error`. With #37 the gate suppresses no warning, so nothing on
+  the command line or in a pragma can weaken `-W error`. Tests:
+  `tests/workflows/check_agda_pragma_test.sh` and
+  `tests/workflows/check_proofs_agda_test.sh`, both in `estate-rules.yml`.
+* The pragma scan (`scripts/scan-agda-pragmas.pl`) reads more than Agda does,
+  never less. On Agda 2.6.3, `{-# OPTIONS<U+2003>-W noerror #-}` disables
+  `-W error`, and so do NBSP, U+2029, U+3000, VT and FF. TeX or Markdown markup
+  inside a literate module's pragma does the same, and so does a `#-}` in its
+  prose. The scan decodes UTF-8 and fails on invalid input. It refuses `-W` or
+  `--wa` anywhere in an `OPTIONS` pragma, and ends a pragma only at a `#-}`
+  after ASCII whitespace. In a literate module, every `-W` or `--wa` after the
+  first `{-#` is refused, prose included. Each case has a control.
+* Unmerged upstream: the changes follow
+  `hyperpolymath/rsr-template-repo#421` as it stood at `f846da9`, and may need
+  to be revisited if that pull request changes.
+
+== 2026-11-16 — ABI/FFI scaffold removed (pure-theory Agda repository)
+
+* Owner decision: this repository ships no ABI or FFI, so the template's
+  Idris2 ABI / Zig FFI scaffold is removed: `src/interface/` (`Abi/`,
+  `abi.ipkg`, `ffi/`, `generated/`), `tests/ffi_strings_test.sh` and
+  `docs/developer/ABI-FFI-README.adoc`. The paths are recorded in the repo
+  deed as `(variant (paths :removed))`, as the template's own prune does.
+* `docs/status/PROOF-NEEDS.adoc` records that no ABI/FFI exists, so there are
+  no ABI/FFI proof obligations.
+* `just test` now runs `scripts/check-agda.sh` (the praxis deed's `:test`)
+  instead of `idris2 --typecheck` and `zig build test`. `just build`, `lint`,
+  `fmt` and `fmt-check` report that no language is detected and ran nothing;
+  they are not a pass. `just quality` therefore gates on the Agda check alone.
+* The template's guards for a pruned seam are ported: `validate.just` and
+  `scripts/validate-template.sh` accept a tree with no `src/interface/`
+  (a tree that has one must still carry all of it), and
+  `scripts/run-proven-suite.sh` reports the Zig lane as NOT APPLICABLE,
+  counted apart from passes. `--require-zig` still fails closed if an
+  `src/interface/ffi` returns without a compiler.
+* Zig is dropped from `mise.toml`, `mise.lock`, `build/manifest.scm`,
+  `build/guix.scm` and the `proven-tests.yml` job, and the Idris-Inside and
+  Zig badges and the ABI/FFI bullet are dropped from `README.adoc`.
 
 == 2026-11-16 — The Agda gate suppresses no warning
 
@@ -483,6 +632,12 @@ https://semver.org/spec/v2.0.0.html[Semantic Versioning].
 
 ==== Fixed
 
+* **A `CI/gate` publisher may not filter `workflow_run` by branch.**
+  GitHub applies `branches` and `branches-ignore` to the triggering run's
+  branch, so a filtered publisher never posts the status on a PR head and the
+  PR waits for ever. `check-required-contexts.sh` now refuses any such filter
+  except `branches: ["**"]`; negative fixtures cover both keys. Ported from
+  rsr-template-repo#481.
 * Julia mints start with Lock Sync green. The julia-library overlay
   shipped its own `actions.lock`, which replaced the spine's at mint, so
   every spine workflow lost its records. The records now ship beside the
