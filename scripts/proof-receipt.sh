@@ -7,30 +7,30 @@
 # §8.5.1, profile proof-receipt), written and checked by the estate's shared
 # generator (standards scripts/proof-receipt.sh).  This file holds only what
 # is resource-algebra's own: the claim list and the hooks that name each
-# leg's invocation, input set and run scope.  The run ledger is the data
-# file verification/receipts/runs.ledger.  The generator, the reader, the
-# reference digest and the §8.5.3 git checker are fetched below at one
+# leg's invocation and input set.  The run ledger is the data file
+# verification/receipts/runs.ledger.  The generator, the reader,
+# the reference digest and the §8.5.3 git checker are fetched below at one
 # standards commit, each checked against its sha256.
 #
 #   --write   write the receipt from the ledger and git
 #   --check   regenerate it and refuse any difference, run the §8.5.3 git
-#             checks, check that the ledger only grew against main, and run
-#             the pinned reader with its negative control
+#             checks, check that each current receipt still describes the
+#             tree, and run the pinned reader with its negative control
 #   --run-row PROVER --run URL --commit SHA --checker TEXT --reported TEXT
 #             --axioms none [--image NAME@sha256:…]
 #             print the ledger row of a run that just passed
 #   --record ROWS
-#             check those rows against the tree, write the receipt they
-#             give, and append them to the ledger file
+#             check those rows with the ledger, write the receipt they give,
+#             and append them to the ledger file
 #
 # What is typed and what is derived.  The claim list is typed here.  Each
 # ledger row is printed by --run-row from the proofs.yml run it names, with
 # its checker and reported text copied from that run's log, and --record
-# appends it.  A receipt that is no longer current is derived as such: stale
-# once its leg's inputs change, superseded once a newer run of the leg is
-# recorded.  Every digest is a git fact that the generator rechecks against
-# the tree.  The grade is never typed: the generator derives it and the
-# pinned reader derives it again, refusing a receipt that overstates it.
+# appends it.  A receipt's state is derived: current while its run describes
+# the tree, stale once the leg's inputs change, superseded once a newer run
+# of the leg is recorded.  Every digest is a git fact that the generator rechecks against the
+# tree.  The grade is never typed: the generator derives it and the pinned
+# reader derives it again, refusing a receipt that overstates it.
 #
 # Needs: git, sha256sum, curl, bun.
 # The receipt_* hooks below are called by the sourced generator, not here.
@@ -40,12 +40,12 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 export LC_ALL=C.UTF-8
 
 # ── The pinned standard ───────────────────────────────────────────────────────
-RECEIPT_STANDARDS_COMMIT=b598ae88adb3abc9d67a9c1e1e023b03ff76c256
+RECEIPT_STANDARDS_COMMIT=745fc744158047a675eeb92464167c9961d66c4b
 RECEIPT_STD=_build/standards
 standards_raw="https://raw.githubusercontent.com/metadatastician/standards/$RECEIPT_STANDARDS_COMMIT"
 pinned_files=(
-  "scripts/proof-receipt.sh:f56edf5eb5c78f510f65877a7f24c1fe099b4f60873d2804427fef6a52fd6f65"
-  "1-formats/deed/tools/deed_lint.js:bd276e4046066926bdfb65f474271e2ddba57467cc237e9e7ec56c894577b04d"
+  "scripts/proof-receipt.sh:e54a8ccc5399d1c81a4f60a01c354ddb6df3cfae31f87d0c6c3d91e3e4623a4d"
+  "1-formats/deed/tools/deed_lint.js:aece22bf20d6e112e633efd288ed5d145012e85822d6b3ebea916c91c513acb9"
   "scripts/proof-inputs-sha256.sh:dfc6dde01a3a79df638eebe4cad0eae584d8f17280077e149174c0667e9508f4"
   "scripts/check-proof-receipt.sh:f2375747238464535d1b4a61f658f07cb2f8504c69bfb1812311c79429a4e23e"
 )
@@ -94,30 +94,9 @@ receipt_claims() {
     printf '%s|proven|theorem|re-proved|RECONCILED|re-proved|RECONCILED||\n' "$id"
   done
   printf '%s\n' "M-2|open|theorem|unavailable||re-proved|LEAN-CHECKED|the statement names tropical-types' Lean instance, which Rocq cannot import|"
-  for id in H-1 H-3 N-1 Q-1 Q-2 Q-3 Q-4 E-1 E-2 E-3 F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 S-1 S-2 S-3 S-4 P-1 P-2 P-3 P-4 K-1 K-2 K-3 K-4 D-1 D-2 D-3 D-4 D-5 D-6 D-7 D-8 D-9 D-10 T-1 T-2 T-3 T-4 T-5; do
+  for id in H-1 H-3 N-1 Q-1 Q-2 Q-3 Q-4 E-1 E-2 E-3 F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 S-1 S-2 S-3 S-4; do
     printf '%s|proven|theorem|re-proved|RECONCILED|re-proved|RECONCILED||\n' "$id"
   done
-}
-
-
-# The three runs at 201e05b predate rows D-1 to D-8, and the three at
-# ad2e624 predate D-9, D-10 and T-1 to T-5, so they did not check them.
-# Each is listed under the rows it did check only: a row's lineage never
-# names a run that did not check it.  M-2 has a Lean leg only.  Remove
-# a row here when its run is replaced by a current one.
-receipt_run_scope() {
-  local u=https://github.com/hyperpolymath/resource-algebra/actions/runs/44435465068/job
-  local old='C-1 C-2 C-3 C-4a C-4b L-1 M-1 H-1 H-3 N-1 Q-1 Q-2 Q-3 Q-4 E-1 E-2 E-3 F-1 F-2 F-3 F-4 F-5 F-6 F-7 F-8 F-9 F-10 S-1 S-2 S-3 S-4 P-1 P-2 P-3 P-4 K-1 K-2 K-3 K-4'
-  local v=https://github.com/hyperpolymath/resource-algebra/actions/runs/46453453724/job
-  local d="$old D-1 D-2 D-3 D-4 D-5 D-6 D-7 D-8"
-  cat <<ROWS
-agda|$u/135263084676|$old
-rocq|$u/135263084711|$old
-lean|$u/135263084426|$old M-2
-agda|$v/141969904035|$d
-rocq|$v/141969903594|$d
-lean|$v/141969903745|$d M-2
-ROWS
 }
 
 receipt_echoes() { :; }
@@ -130,8 +109,7 @@ receipt_header() {
 ;; proof-receipt).
 ;; GENERATED by scripts/proof-receipt.sh with the shared standards generator:
 ;; regenerate with --write, check with --check.  Each (receipt …) is a row of
-;; the run ledger verification/receipts/runs.ledger; every digest is computed
-;; from git objects.
+;; the run ledger in that script; every digest is computed from git objects.
 ;; Every :pwg is derived, and the pinned reader refuses one its legs and
 ;; receipts do not support.  The rows and their statement correspondence are
 ;; in docs/status/PROOF-STATUS.adoc.
