@@ -16,8 +16,9 @@ asserted. The values, weakest first, are `ungraded`, `3`, `2i`, `2ii` and
 
 == Census
 
-Out of 55 theory rows: PWG-1: 0 · PWG-2ii: 54 · PWG-2i: 0 · PWG-3: 0 ·
-ungraded: 1 (M-2). The proof receipt
+Out of 63 theory rows: PWG-1: 0 · PWG-2ii: 54 · PWG-2i: 0 · PWG-3: 0 ·
+ungraded: 9 (M-2; and A-1 to A-4 and R-1 to R-4, added 2026-12-16 after the
+receipt below, with no receipt and no Rocq or Lean leg yet). The proof receipt
 (`verification/receipts/resource-algebra-proofs_praxis.deed`) names source
 commit `48510a66cd076fe0bda2f386d3d3b141606aff7e`, the head of main on
 2026-12-16 (the merge of resource-algebra#71), whose `proofs.yml` run
@@ -1129,6 +1130,76 @@ any point (`safe-entry`), and never climbs above its peak (`safe-peak`).
 
 Whether `entry` is tight (the least live state with which every run is
 safe) is not proved; T-5 shows only that it suffices.
+
+== The affine extension and resets (Affine.agda, Instances/Reset.agda)
+
+A grade says how a run moves a level from where it starts. It cannot say
+"whatever the level was, it is now r": that is a constant map. A reset (a
+cache flush, a context compaction, a restart) is one. `Affine R` has grades
+`(a , b)`, read as the map x ↦ (x ⊗ a) ⊕ b on grades of `R` used as states.
+It needs `R` to be a dioid whose 𝟘 absorbs on the left; SHWM is one
+(`SHWM-absorbˡ`), HWM is not (there 𝟘 ≡ 𝟙). `Instances.Reset` is
+`Affine SHWM`. `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+First use: hyperpolymath/thread-steward (`docs/MATHS.adoc`), where a reset
+is a context compaction. It is not occupancy-types' algebra and is not
+adopted there.
+
+These rows were checked with Agda 2.6.3 by `scripts/check-agda.sh` on the
+branch that adds them. They have no receipt and no Rocq or Lean leg yet, so
+each is `ungraded`. Neither recheck is claimed.
+
+[cols="1,4,2,1",options="header"]
+|===
+| ID | Claim | Agda (§5) | pwg
+
+| A-1
+| For a dioid `R` whose 𝟘 absorbs on the left, `Affine R` (pairs, with
+(a₁ , b₁) ⊗ (a₂ , b₂) = (a₁ ⊗ a₂ , (b₁ ⊗ a₂) ⊕ b₂) and componentwise ⊕) is a
+`ResourceAlgebra`.
+| `PROVEN` (`⊗a-assoc`, `⊗a-unitˡ`, `⊗a-unitʳ`, `Affine`)
+| ungraded
+
+| A-2
+| `Affine R` is a dioid, hence ordered.
+| `PROVEN` (`Affine-dioid`, `Affine-ordered`)
+| ungraded
+
+| A-3
+| `act x (a , b) = (x ⊗ a) ⊕ b` is an action of the sequence monoid on
+states, and alternatives act pointwise.
+| `PROVEN` (`act-𝟙`, `act-⊗`, `act-⊕`)
+| ungraded
+
+| A-4
+| `R` embeds by a ↦ (a , 𝟘), preserving 𝟙, ⊗ and ⊕.
+| `PROVEN` (`lin-𝟙`, `lin-⊗`, `lin-⊕`)
+| ungraded
+
+| R-1
+| Growing by d from peak P and level u gives peak max P (u + d) and level
+u + d; two growths compose to one.
+| `PROVEN` (`grow-peak`, `grow-level`, `grow-+`)
+| ungraded
+
+| R-2
+| A reset with overhead s to residue r gives peak max (max P (u + s)) r and
+level r, whatever the entry state was.
+| `PROVEN` (`reset-peak`, `reset-level`, `reset-forgets`); control
+`tests/reject/ResetRemembersLevel.agda`
+| ungraded
+
+| R-3
+| The peak after a reset is at most W when P, u + s and r are; and if it
+is at most W then u + s is.
+| `PROVEN` (`reset-fits`, `reset-needs`)
+| ungraded
+
+| R-4
+| The grade of a concatenation of step lists is the product of their
+grades, and acting with a history is acting with its steps in order.
+| `PROVEN` (`run-++`, `act-run`)
+| ungraded
+|===
 
 == Correspondences with other repositories (not graded)
 

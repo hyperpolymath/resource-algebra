@@ -1,5 +1,19 @@
 == Changelog
 
+== 2026-12-16: The affine extension and resets (A-1 to A-4, R-1 to R-4)
+
+* `Affine.agda`: for a dioid whose 𝟘 absorbs on the left, pairs (a , b) read
+  as x ↦ (x ⊗ a) ⊕ b form a resource algebra and a dioid, act on states, and
+  contain the original algebra.
+* `Instances/Reset.agda`: `Affine SHWM`, with `grow` and `reset` steps, what
+  each does to peak and level, when a reset fits under a bound, and the
+  grade of a concatenated history. Control
+  `tests/reject/ResetRemembersLevel.agda`.
+* Checked with Agda 2.6.3 by `scripts/check-agda.sh`. No Rocq or Lean leg
+  and no receipt yet: the 8 rows are `ungraded`. Census: 54 of 63 rows are
+  PWG-2ii.
+* `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+
 == 2026-12-16: Proof receipt at 48510a6; 54 rows are PWG-2ii
 
 * Records `proofs.yml` run `49689204128` on main `48510a6`, the merge of
