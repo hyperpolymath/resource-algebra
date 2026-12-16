@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = resource-algebra — Proof Status
-:revdate: 2026-11-30
+:revdate: 2026-12-16
 
 Every row is a theory theorem (`PROOF-NEEDS.adoc`). Records follow
 `3-practice/PROOF-POLICY.adoc` in `hyperpolymath/standards`, which keeps
@@ -16,26 +16,24 @@ asserted. The values, weakest first, are `ungraded`, `3`, `2i`, `2ii` and
 
 == Census
 
-Out of 55 theory rows: PWG-1: 0 · PWG-2ii: 0 · PWG-2i: 0 · PWG-3: 0 ·
-ungraded: 55. D-9, D-10 and T-1 to T-5 (2026-12-05) changed the inputs of
-every leg, so the runs at `ad2e624` no longer describe the tree and are
-derived `stale`; each is now listed under the 48 rows it checked only. Every
-row is ungraded until a `proofs.yml` run on main that contains the new rows
-is recorded with `--record`, as happened for D-1 to D-8 (see the next
-paragraphs). Before this change the count was: out of 48 theory rows,
-PWG-2ii: 47, ungraded: 1 (M-2). The proof receipt
+Out of 63 theory rows: PWG-1: 0 · PWG-2ii: 54 · PWG-2i: 0 · PWG-3: 0 ·
+ungraded: 9 (M-2; and A-1 to A-4 and R-1 to R-4, added 2026-12-16 after the
+receipt below, with no receipt and no Rocq or Lean leg yet). The proof receipt
 (`verification/receipts/resource-algebra-proofs_praxis.deed`) names source
-commit `ad2e624df0153e1ef63dcb84d7213d6bfb6a2ab2`, the head of main on
-2026-11-30, whose `proofs.yml` run `46453453724` passed all three legs. The
-standards reader (`deed_lint.js --proof-receipt-json`), as pinned by
+commit `48510a66cd076fe0bda2f386d3d3b141606aff7e`, the head of main on
+2026-12-16 (the merge of resource-algebra#71), whose `proofs.yml` run
+`49689204128` passed all three legs. The standards reader
+(`deed_lint.js --proof-receipt-json`), as pinned by
 `scripts/proof-receipt.sh` (standards `b598ae88`), derives every grade from
 the legs and receipts, and refuses a recorded grade that differs (§8.4).
 
-Rows D-1 to D-8 (signed drift, 2026-11-19) now have their first grade,
-PWG-2ii. The 39 rows that were PWG-2ii at `201e05b` are PWG-2ii again. The
-three runs at `201e05b` stay in the ledger as `superseded`: D-1 to D-8
-changed the inputs of every leg, so they no longer describe the tree. The
-proofs of those 39 rows did not change.
+Rows D-9, D-10 and T-1 to T-5 (2026-12-05) now have their first grade,
+PWG-2ii. The 47 rows that were PWG-2ii at `ad2e624` are PWG-2ii again. The
+three runs at `ad2e624` stay in the ledger, derived `superseded`: D-9, D-10
+and T-1 to T-5 changed the inputs of every leg, so they no longer describe
+the tree, and each is listed under the 48 rows it checked only. The proofs
+of those 47 rows did not change. In the same way, D-1 to D-8 got their first
+grade from the run at `ad2e624`, and the runs at `201e05b` were superseded.
 
 No row is PWG-1. Since standards#1625 (2026-11-17, owner ruling
 2026-11-16), PWG-1 needs every counted witness to name the image its checker
@@ -129,9 +127,9 @@ run of all three legs on a commit that contains them.
 P-1 to P-4 and K-1 to K-4 are re-proved in both legs in the same way.
 D-1 to D-8 are re-proved in both legs in the same way, and the receipt
 below records a run of all three legs on a commit that contains them.
-D-9, D-10 and T-1 to T-5 are re-proved in both legs in the same way. No
-recorded run contains them yet, so they are ungraded until a `proofs.yml`
-run on main is recorded (see Census).
+D-9, D-10 and T-1 to T-5 are re-proved in both legs in the same way, and the
+receipt below records a run of all three legs on a commit that contains
+them.
 
 [cols="1,1,1,1,2",options="header"]
 |===
@@ -141,7 +139,7 @@ run on main is recorded (see Census).
 | source
 | `PROVEN`
 | `AGDA-VERIFIED`
-| `current`: CI run `46453453724`, job `141969904035`
+| `current`: CI run `49689204128`, job `153058267192`
 
 | Rocq
 | `re-proved` (transport `unavailable`; see below)
@@ -149,22 +147,23 @@ run on main is recorded (see Census).
 under the global context), and `rocqchk` rechecks the compiled file
 | `RECONCILED`: statements compared and residual differences recorded
 below
-| `current`: CI run `46453453724`, job `141969903594`
+| `current`: CI run `49689204128`, job `153058267554`
 
 | Lean
 | `re-proved`, Lean core only, no Mathlib
 | `PROVEN`: no axiom (`#print axioms` reports none for every theorem)
 | `RECONCILED`: statements compared and residual differences recorded
 below
-| `current`: CI run `46453453724`, job `141969903745`
+| `current`: CI run `49689204128`, job `153058267565`
 |===
 
 === Receipts
 
 All three legs passed in one `proofs.yml` run,
-https://github.com/hyperpolymath/resource-algebra/actions/runs/46453453724[`46453453724`],
-on source commit `ad2e624df0153e1ef63dcb84d7213d6bfb6a2ab2` (2026-11-30), the
-head of main. It is the first run on main that contains D-1 to D-8. The
+https://github.com/hyperpolymath/resource-algebra/actions/runs/49689204128[`49689204128`],
+on source commit `48510a66cd076fe0bda2f386d3d3b141606aff7e` (2026-12-16), the
+head of main. It is the first run on main that contains D-9, D-10 and T-1 to
+T-5. The
 same run passed the `Proofs verdict` job and the coverage-exemption check.
 The machine-readable record is
 `verification/receipts/resource-algebra-proofs_praxis.deed` (§8.5.1).
@@ -177,20 +176,20 @@ version, the invocation, the input digest, the result and the axioms.
 
 | Agda
 | Agda 2.6.4.3 (Debian `agda-bin 2.6.4.3-1+b2`)
-| `4f367656f62659a5…a3f8c80f` over the import cone of `src/ResourceAlgebra/All.agda` (18 files, listed in the deed's `(inputs-manifest …)`); `--safe`, the postulate scan of
-`src/`, all 23 expected rejections, and the trusted base: `Level`, `lzero`, `lsuc` and `_⊔_` in
+| `21bf35fddc3430ed…205555fa` over the import cone of `src/ResourceAlgebra/All.agda` (21 files, listed in the deed's `(inputs-manifest …)`); `--safe`, the postulate scan of
+`src/`, all 26 expected rejections, and the trusted base: `Level`, `lzero`, `lsuc` and `_⊔_` in
 `Agda.Primitive`, each bound by its `BUILTIN` pragma
 
 | Rocq
 | Rocq 9.3.0, stdlib 9.2.0, then `rocqchk`
-| `3b0f86631c75dfa6…90a09322` over `ResourceAlgebra.v` (file SHA256
-`d4fffab8da373533…6ae8451e`); all 137 printed theorems closed under the
+| `70f35ad5babf80a3…8e5f8b8f` over `ResourceAlgebra.v` (file SHA256
+`9177b31b9f07ddb1…bcad1cb0`); all 154 printed theorems closed under the
 global context. Image `rocq/rocq-prover:9.3.0@sha256:97a68f23…`
 
 | Lean
 | Lean 4.35.0 with Lake 5.0.0, core only, under `lake`
-| `c4495929c93cfc38…b687c9f9` over `ResourceAlgebra.lean` (file SHA256 `a20d1335009cd5ad…9ba83264`), its `lakefile.toml` and `lake-manifest.json`, `lean-toolchain`, `scripts/check-lean-leg.sh`, `scripts/check-lean-bridge.sh` (file SHA256 `6b4dd77974515696…e37de14b`, which holds the tropical-types pin) and the
-M-2 bridge with its Lake package files, with the import of tropical-types at `f2e465c` (import digest `c176b35aaec8d21b…3095e01`); none of the 147 printed
+| `d26371a5f2f90bdf…c86bbcbc` over `ResourceAlgebra.lean` (file SHA256 `ae89a693389a4a57…0a6907fb`), its `lakefile.toml` and `lake-manifest.json`, `lean-toolchain`, `scripts/check-lean-leg.sh`, `scripts/check-lean-bridge.sh` (file SHA256 `6b4dd77974515696…e37de14b`, which holds the tropical-types pin) and the
+M-2 bridge with its Lake package files, with the import of tropical-types at `f2e465c` (import digest `c176b35aaec8d21b…3095e01`); none of the 168 printed
 theorems of the leg, nor the 6 of the bridge, depends on an axiom
 |===
 
@@ -229,11 +228,23 @@ kept by GitHub for a limited time.
 
 Earlier receipts, all `superseded`:
 
+* Run `46453453724` on source commit
+`ad2e624df0153e1ef63dcb84d7213d6bfb6a2ab2` (2026-11-30), the head of main.
+It derived PWG-2ii for 47 rows. It predates D-9, D-10 and T-1 to T-5, so
+`receipt_run_scope` lists it under the 48 rows it checked.
+
 * Run `44435465068` on source commit
 `201e05bf3ab7acaa4a7a4a2d24f87c561d4e7f23` (2026-11-19), the merge of
 resource-algebra#58. It derived PWG-2ii for 39 rows. It predates D-1 to D-8.
-Its three rows are the first rows of the ledger file, with the state and
-reason main recorded for them.
+Its three rows follow those of run `44324353274`, with the state and reason
+main recorded for them.
+
+* Run `44324353274` on source commit
+`c31bf1a9ae9d186674c7ed79c6c9b018a1d59c2b` (2026-11-18), the merge of
+resource-algebra#53. Its three rows open the ledger file: the merge of
+resource-algebra#67 put them there, and resource-algebra#71 kept them when it
+restored the later rows. It predates P-1 to P-4 and later rows, so
+`receipt_run_scope` lists it under the 31 rows it checked.
 
 * Run `44209774341` on source commit
 `15fa113c7427e2de009eade9148295d08c046b33` (2026-11-18), the merge of
@@ -523,7 +534,7 @@ Mathlib
 | `PROVEN`: no axiom (`#print axioms` reports none for any of the six
 printed theorems)
 | `LEAN-CHECKED`, not `RECONCILED`: there is no Agda statement to reconcile with
-| CI run `46453453724`, job `141969903745`, with
+| CI run `49689204128`, job `153058267565`, with
 `(import :repository "hyperpolymath/tropical-types" :commit "f2e465c…")`
 (§8.5.1)
 |===
@@ -561,25 +572,25 @@ counted.
 | `ResourceAlgebra`: alternatives form an idempotent commutative monoid and
 sequencing a monoid.
 | `PROVEN` (the definition, plus the derived `unitʳ`)
-| ungraded
+| 2ii
 
 | C-2
 | The relation `≼` induced by ⊕ is a partial order. `𝟘` is least and `⊕` is
 its join.
 | `PROVEN` (`≼-refl`, `≼-trans`, `≼-antisym`, `𝟘-least`, `⊕-upperˡ/ʳ`;
 the least-upper-bound half is `⊕-least`, from main #21)
-| ungraded
+| 2ii
 
 | C-3
 | Every dioid is ordered: distributivity makes `⊗` monotone on both sides.
 | `PROVEN` (`IsDioid.ordered`)
-| ungraded
+| 2ii
 
 | C-4a
 | A dioid need not be annihilating. HWM is a dioid and is not annihilating.
 | `PROVEN` (`HWM-dioid`, `HWM-not-annihilating`); control
 `tests/reject/HWMAnnihilates.agda`
-| ungraded
+| 2ii
 
 | C-4b
 | An annihilating ordered algebra need not be a dioid. The diamond lattice
@@ -588,7 +599,7 @@ ordered and annihilating, and is not a dioid: a ⊗ (b ⊕ c) = a, while
 (a ⊗ b) ⊕ (a ⊗ c) = 𝟘.
 | `PROVEN` (`Diamond`, `Diamond-ordered`, `Diamond-annihilating`,
 `Diamond-not-dioid`); control `tests/reject/DiamondDistributes.agda`
-| ungraded
+| 2ii
 |===
 
 == Instances
@@ -601,13 +612,13 @@ ordered and annihilating, and is not a dioid: a ⊗ (b ⊕ c) = a, while
 | `Loss` is a `ResourceAlgebra`, `IsDioid`, `IsOrdered` and
 `IsAnnihilating`, with ⊕ = min, ⊗ = +, 𝟘 = inf and 𝟙 = fin 0.
 | `PROVEN` (Instances/Loss.agda)
-| ungraded
+| 2ii
 
 | M-1
 | `MaxPlus` is a `ResourceAlgebra`, `IsDioid`, `IsOrdered` and
 `IsAnnihilating`, with ⊕ = max, ⊗ = +, 𝟘 = bot and 𝟙 = val 0.
 | `PROVEN` (Instances/MaxPlus.agda)
-| ungraded
+| 2ii
 
 | M-2
 | `MaxPlus` agrees with tropical-types' `instance : CommSemiring Tropical`
@@ -626,13 +637,13 @@ names a Lean object.
 | `HWM` (peak, drift, with drift ≤ peak) is a `ResourceAlgebra`, `IsDioid`
 and `IsOrdered`, and 𝟘 ≡ 𝟙.
 | `PROVEN` (Instances/HWM.agda)
-| ungraded
+| 2ii
 
 | H-3
 | `HWM` has no annihilating zero.
 | `PROVEN` (`HWM-not-annihilating`); control
 `tests/reject/HWMAnnihilates.agda`
-| ungraded
+| 2ii
 
 | N-1
 | `MinMax` (the bottleneck algebra) is a `ResourceAlgebra`, `IsDioid`,
@@ -640,7 +651,7 @@ and `IsOrdered`, and 𝟘 ≡ 𝟙.
 ⊕ = min and ⊗ = max (`_⊔g_`, with `inf` absorbing), with 𝟘 = inf and
 𝟙 = fin 0.
 | `PROVEN` (Instances/MinMax.agda)
-| ungraded
+| 2ii
 
 | Q-1
 | `Questions n` (a "which" grade over `n` downstream questions) is a
@@ -649,19 +660,19 @@ and `IsOrdered`, and 𝟘 ≡ 𝟙.
 ⊕ = intersection and ⊗ = union, bit by bit, with 𝟘 = every question lost
 and 𝟙 = none lost.
 | `PROVEN` (Instances/Questions.agda)
-| ungraded
+| 2ii
 
 | Q-2
 | With two questions, `collapse` (loses question 1) and `shuffle` (loses
 question 0) each lose one question and are different grades: a count of
 lost questions cannot tell them apart.
 | `PROVEN` (`same-amount-different-loss`)
-| ungraded
+| 2ii
 
 | Q-3
 | In sequence, `collapse` then `shuffle` loses both questions.
 | `PROVEN` (`both-lost`)
-| ungraded
+| 2ii
 
 | Q-4
 | As alternatives, `collapse ⊕ shuffle` is 𝟙 (no question lost), while
@@ -669,7 +680,7 @@ neither branch is 𝟙. So ⊕ answers "is question i kept on some branch?"
 and not "does one branch keep every question?".
 | `PROVEN` (`no-branch-achieves-meet`, with Q-2); control
 `tests/reject/QuestionsMeetIsABranch.agda`
-| ungraded
+| 2ii
 
 | E-1
 | `Evidence` (how strongly a proof-ledger row is supported) is a
@@ -682,7 +693,7 @@ operations are ⊕ = the stronger (join) and ⊗ = the weaker (meet), with
 the meet of `≼` (`⊓e-lowerˡ`, `⊓e-lowerʳ`, `⊓e-greatest`).
 | `PROVEN` (Instances/Evidence.agda); control
 `tests/reject/EvidenceArguedBelowTested.agda`
-| ungraded
+| 2ii
 |===
 
 == Evidence ledger (Ledger.agda)
@@ -714,7 +725,7 @@ through dependencies.
 | `PROVEN` (`eff-≼-own`, `eff-≼-dep`, `eff-≼-reach`); controls
 `tests/reject/EvidenceProvenOverTested.agda`,
 `tests/reject/EvidenceArguedLinkIgnored.agda`
-| ungraded
+| 2ii
 
 | E-3
 | Maximality: `eff` respects the ledger, and every assignment of statuses
@@ -722,7 +733,7 @@ that respects it is below `eff` row by row. So `eff` is the strongest
 status the ledger supports, and a recorded status above it is an
 overstatement.
 | `PROVEN` (`eff-respects`, `eff-greatest`)
-| ungraded
+| 2ii
 |===
 
 The worked ledger in `tests/unit/EvidenceTest.agda` closes the loop on
@@ -744,26 +755,26 @@ it maps ⊗ to at most ⊗: that is what transporting a bound needs.
 | Both notions have identities and compose, and every strict morphism is
 lax.
 | `PROVEN` (`id-hom`, `_∘h_`, `id-lax`, `_∘l_`, `lax`)
-| ungraded
+| 2ii
 
 | F-2
 | `peak : HWM → MaxPlus` is lax: the peak of a sequence never exceeds the
 sum of the peaks.
 | `PROVEN` (`peak-lax`)
-| ungraded
+| 2ii
 
 | F-3
 | `peak` is not strict: it does not preserve ⊗, whatever it does to the
 units.
 | `PROVEN` (`peak-not-strict`); control `tests/reject/PeakIsStrict.agda`
-| ungraded
+| 2ii
 
 | F-4
 | No strict morphism leaves HWM for an algebra with 𝟘 ≢ 𝟙. In particular,
 none goes to MaxPlus or to Loss.
 | `PROVEN` (`no-strict-from-HWM`, `no-strict-HWM→MaxPlus`,
 `no-strict-HWM→Loss`)
-| ungraded
+| 2ii
 
 | F-5
 | Exactly two strict morphisms Loss → MaxPlus exist, `zero-test` and
@@ -773,7 +784,7 @@ morphism is one of them (`Loss→MaxPlus`). They are distinct
 (`maps-disagree-at-positive`), and every
 morphism collapses `fin 1` and `fin 2` (`Loss→MaxPlus-collapses`,
 `no-injective-Loss→MaxPlus`).
-| ungraded
+| 2ii
 
 | F-6
 | Exactly one strict morphism MaxPlus → Loss exists, `support′`.
@@ -781,13 +792,13 @@ resource-algebra#3 sketched this direction as "symmetric" to
 Loss → MaxPlus, but it is not: there is one map, not two. The issue's other
 claim, that every positive grade goes to a single point, holds.
 | `PROVEN` (`support′-hom`, `MaxPlus→Loss`)
-| ungraded
+| 2ii
 
 | F-7
 | The identity on the carrier is a lax morphism Loss → MinMax: a bottleneck
 never exceeds the sum.
 | `PROVEN` (`loss-bottleneck`)
-| ungraded
+| 2ii
 
 | F-8
 | Out of one question there is exactly one strict morphism into an algebra
@@ -795,20 +806,20 @@ never exceeds the sum.
 𝟘 ⊗ 𝟘 ≡ 𝟘, which every annihilating algebra has, and HWM too.
 | `PROVEN` (`one-question-hom`, `one-question-needs`,
 `one-question-unique`)
-| ungraded
+| 2ii
 
 | F-9
 | Taking the first question of `Questions (suc n)`, and dropping it, are
 strict morphisms. Composed, they read any single question alone.
 | `PROVEN` (`first-question`, `later-questions`)
-| ungraded
+| 2ii
 
 | F-10
 | The number of lost questions does not preserve ⊕: `collapse` and
 `shuffle` each count 1 and their ⊕ counts 0. So no map into Loss or MinMax
 that factors through the count is strict or lax.
 | `PROVEN` (`count-not-⊕`)
-| ungraded
+| 2ii
 |===
 
 == Separation (Separation.agda)
@@ -826,26 +837,26 @@ for checks over a bounded or sampled domain.
 | Sequencing peaks 2 and 3 gives 3 under HWM and 5 under MaxPlus: an
 occupancy bound is not a cost bound.
 | `PROVEN` (`occupancy-is-not-cost`)
-| ungraded
+| 2ii
 
 | S-2
 | On the same numbers, alternatives give `fin 2` under Loss and `val 3`
 under MaxPlus: echo's join is min, while tropical's is max.
 | `PROVEN` (`alternatives-differ`)
-| ungraded
+| 2ii
 
 | S-3
 | `val 1 ≼ val 2` in MaxPlus but `fin 2 ≼ fin 1` in Loss: the induced
 orders run in opposite directions.
 | `PROVEN` (`maxplus-order`, `loss-order-reversed`)
-| ungraded
+| 2ii
 
 | S-4
 | Sequencing 2 then 3 gives `fin 5` under Loss but `fin 3` under MinMax: a
 bottleneck bound is not a loss bound.
 | `PROVEN` (`bottleneck-is-not-sum`); `tests/reject/MinMaxIsLoss.agda`
 refuses the general identification
-| ungraded
+| 2ii
 |===
 
 == Parallel composition (Parallel.agda)
@@ -870,14 +881,14 @@ right and is monotone on both sides. A dioid with a commutative ⊗ is
 parallel with `_∥_` = ⊗, and then both exchange laws hold, as an equality.
 | `PROVEN` (`IsParallel` with `unitʳ`, `distribʳ`, `monoˡ`, `monoʳ`;
 `seq-parallel`, `seq-sync-below`, `seq-sync-above`)
-| ungraded
+| 2ii
 
 | P-2
 | Work. `Loss` and `MaxPlus` are parallel with `_∥_` = + (their ⊗), and
 have both exchange laws.
 | `PROVEN` (`Loss-parallel`, `Loss-sync-below`, `Loss-sync-above`,
 `MaxPlus-work`, `MaxPlus-work-sync-below`, `MaxPlus-work-sync-above`)
-| ungraded
+| 2ii
 
 | P-3
 | Span. `MaxPlus` is parallel with `_∥_` = max on finite costs (`bot`
@@ -886,7 +897,7 @@ absorbs). `SyncAbove` holds: max (a + c) (b + d) ≤ max a b + max c d.
 middle and 1 when they run free.
 | `PROVEN` (`MaxPlus-span`, `MaxPlus-span-sync-above`,
 `MaxPlus-span-not-sync-below`); control `tests/reject/SpanSyncBelow.agda`
-| ungraded
+| 2ii
 
 | P-4
 | Occupancy. `HWM` is parallel with `_∥_` = the sum of the peaks and the
@@ -895,7 +906,7 @@ peak 1, one before the meeting and one after it, hold 1 when they meet in
 the middle and are graded 2 when they run free.
 | `PROVEN` (`HWM-parallel`, `HWM-sync-below`, `HWM-not-sync-above`);
 control `tests/reject/HWMSyncAbove.agda`
-| ungraded
+| 2ii
 |===
 
 P-3 and P-4 together say that elapsed time and occupancy exchange in
@@ -917,7 +928,7 @@ greatest grade, `star a` = `𝟙` for every `a` is a star. `Loss` is such an
 algebra, so a loop grades as `fin 0`.
 | `PROVEN` (`IsStar` with `star-𝟙`, `star-step`; `unit-top-star`,
 `Loss-unit-top`, `Loss-star`)
-| ungraded
+| 2ii
 
 | K-2
 | A grade whose loop equation 𝟙 ⊕ (a ⊗ s) ≡ s has no solution rules a
@@ -927,7 +938,7 @@ carrier.
 | `PROVEN` (`no-star`, `MaxPlus-no-fixpoint`, `MaxPlus-no-star`,
 `HWM-no-fixpoint`, `HWM-no-star`); control
 `tests/reject/MaxPlusLoopBounded.agda`
-| ungraded
+| 2ii
 
 | K-3
 | `MaxPlusTop` (`Instances/MaxPlusTop.agda`: ℕ with −∞ and +∞, ⊕ = max,
@@ -936,13 +947,13 @@ carrier.
 embeds in it by a strict, injective morphism.
 | `PROVEN` (`MaxPlusTop`, `MaxPlusTop-dioid`, `MaxPlusTop-ordered`,
 `MaxPlusTop-annihilating`, `lift-hom`, `lift-injective`)
-| ungraded
+| 2ii
 
 | K-4
 | `MaxPlusTop` has a star: `bot` and `val 0` loop to `val 0`, and every
 dearer body, and `top`, loop to `top`.
 | `PROVEN` (`star-t`, `MaxPlusTop-star`)
-| ungraded
+| 2ii
 |===
 
 == Signed drift (Instances/SignedHWM.agda)
@@ -971,7 +982,7 @@ both, ⊗ as above, 𝟘 = (0, −∞), 𝟙 = (0, 0)) is a `ResourceAlgebra`,
 | `PROVEN` (`Drift-RA`, `Drift-dioid`, `SHWM`, `SHWM-dioid`,
 `SHWM-ordered`); control `tests/reject/SignedDriftExceedsPeak.agda` (a
 drift above the peak cannot be written)
-| ungraded
+| 2ii
 
 | D-2
 | 𝟘 ≢ 𝟙: max on integer drift has no unit, so the unit of ⊕ needs drift
@@ -981,7 +992,7 @@ annihilating.
 | `PROVEN` (`SHWM-𝟘≢𝟙`, `SHWM-absorbˡ`, `SHWM-seq-𝟘`,
 `SHWM-not-annihilating`); controls `tests/reject/SHWMZeroIsOne.agda`,
 `tests/reject/SHWMAnnihilates.agda`
-| ungraded
+| 2ii
 
 | D-3
 | HWM sits inside SHWM. `embed` (drift read as an integer) preserves 𝟙, ⊕
@@ -995,7 +1006,7 @@ at 0, and the clamped sequence peaks at 1.
 `embed-𝟘`, `no-strict-HWM→SHWM`, `clamp-embed`, `clamp-lax`,
 `clamp-not-strict`); controls `tests/reject/EmbedPreservesZero.agda`,
 `tests/reject/ClampIsStrict.agda`
-| ungraded
+| 2ii
 
 | D-4
 | In HWM a prefix never lowers the peak: peak b ≤ peak (a ⊗ b). With
@@ -1003,7 +1014,7 @@ consumption it can: free one cell, then allocate one, peaks at 0, below the
 1 of the allocation alone. This is the change consumption makes.
 | `PROVEN` (`HWM-prefix-keeps-peak`, `prefix-lowers-peak`); control
 `tests/reject/SHWMPrefixKeepsPeak.agda`
-| ungraded
+| 2ii
 
 | D-5
 | SHWM is parallel with `_∥_` = the sum of the peaks and the sum of the
@@ -1011,19 +1022,19 @@ drifts. `SyncBelow` holds with signed drift: each thread stays at or below
 its own peak. `SyncAbove` does not, by P-4's witness.
 | `PROVEN` (`_∥s_`, `SHWM-parallel`, `SHWM-sync-below`,
 `SHWM-not-sync-above`); control `tests/reject/SHWMSyncAbove.agda`
-| ungraded
+| 2ii
 
 | D-6
 | SHWM has no star: the body that allocates 1 and keeps it raises the peak
 by 1 each turn, whatever the drift of the rest.
 | `PROVEN` (`SHWM-no-fixpoint`, `SHWM-no-star`)
-| ungraded
+| 2ii
 
 | D-7
 | `peak : SHWM → MaxPlus` is lax, as for HWM (F-2), and agrees with HWM's
 peak on `embed`.
 | `PROVEN` (`speak-lax`, `speak-embed`)
-| ungraded
+| 2ii
 
 | D-8
 | On finite drift, SHWM's sequence is the bicyclic monoid. `bic` sends
@@ -1033,7 +1044,7 @@ reaches every grade with finite drift. HWM is the part where b ≤ a, that
 is drift ≥ 0: `embed` lands there, and every such pair comes from HWM.
 | `PROVEN` (`bic-𝟙`, `bic-·`, `bic-injective`, `bic-onto`, `bic-HWM`,
 `HWM-bic`)
-| ungraded
+| 2ii
 
 | D-9
 | SHWM has a loop grade on the bodies that do not gain (drift ≤ 0), with
@@ -1043,7 +1054,7 @@ that does not gain never climbs above its own peak again, and doing nothing
 ends at 0. The least-fixed-point laws hold for any body; the unfolding law
 needs drift ≤ 0. No top is needed.
 | `PROVEN` (`IsStarOn`, `NoGain`, `cap`, `star-s`, `SHWM-star-on`)
-| ungraded
+| 2ii
 
 | D-10
 | And for no other body: the loop equation 𝟙 ⊕ (a ⊗ s) ≡ s has a solution
@@ -1052,7 +1063,7 @@ exactly when a does not gain. A body that gains has no fixed point at all
 can be.
 | `PROVEN` (`fixpoint-no-gain`, `SHWM-no-fixpoint-gain`,
 `SHWM-fixpoint-iff`); control `tests/reject/SHWMStarGains.agda`
-| ungraded
+| 2ii
 |===
 
 What D-1 to D-10 do not cover is under Open: tightness of the trough's
@@ -1081,14 +1092,14 @@ both are; its order is componentwise. `Trough` is the product of SHWM with
 itself, so it is a dioid and ordered.
 | `PROVEN` (`Prod`, `Prod-dioid`, `Prod-ordered`, `Trough`,
 `Trough-dioid`, `Trough-ordered`)
-| ungraded
+| 2ii
 
 | T-2
 | Both projections are strict morphisms, so the run (`run-hom`) and its
 mirror (`mirror-hom`) are strict into SHWM. HWM is reached by the lax clamp
 of D-3 after the run: `to-HWM` is lax.
 | `PROVEN` (`π₁`, `π₂`, `run-hom`, `mirror-hom`, `to-HWM`)
-| ungraded
+| 2ii
 
 | T-3
 | No sequence operation on (peak, drift, entry) triples is sound. The
@@ -1098,14 +1109,14 @@ and "gain 1, or lose 1 then gain 1" have the same triple and need entries
 | `PROVEN` (`triple-⊕`, `same-triple`, `entries-differ`,
 `no-triple-seq`); controls `tests/reject/TroughTripleSuffices.agda`,
 `tests/reject/TroughNaiveEntry.agda`
-| ungraded
+| 2ii
 
 | T-4
 | A walk (a list of integer steps) graded step by step never climbs above
 its peak and never falls more than its entry below its start: every prefix
 sum s satisfies s ≤ peak and −s ≤ entry.
 | `PROVEN` (`walk-split`, `walk-++`, `peak-bound`, `entry-bound`)
-| ungraded
+| 2ii
 
 | T-5
 | For programs built from steps, `skip`, sequence and alternatives, every
@@ -1114,11 +1125,81 @@ with at least `entry` of live state never goes below zero on any run, at
 any point (`safe-entry`), and never climbs above its peak (`safe-peak`).
 | `PROVEN` (`Prog`, `grade`, `Runs`, `run-sound`, `safe-entry`,
 `safe-peak`)
-| ungraded
+| 2ii
 |===
 
 Whether `entry` is tight (the least live state with which every run is
 safe) is not proved; T-5 shows only that it suffices.
+
+== The affine extension and resets (Affine.agda, Instances/Reset.agda)
+
+A grade says how a run moves a level from where it starts. It cannot say
+"whatever the level was, it is now r": that is a constant map. A reset (a
+cache flush, a context compaction, a restart) is one. `Affine R` has grades
+`(a , b)`, read as the map x ↦ (x ⊗ a) ⊕ b on grades of `R` used as states.
+It needs `R` to be a dioid whose 𝟘 absorbs on the left; SHWM is one
+(`SHWM-absorbˡ`), HWM is not (there 𝟘 ≡ 𝟙). `Instances.Reset` is
+`Affine SHWM`. `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+First use: hyperpolymath/thread-steward (`docs/MATHS.adoc`), where a reset
+is a context compaction. It is not occupancy-types' algebra and is not
+adopted there.
+
+These rows were checked with Agda 2.6.3 by `scripts/check-agda.sh` on the
+branch that adds them. They have no receipt and no Rocq or Lean leg yet, so
+each is `ungraded`. Neither recheck is claimed.
+
+[cols="1,4,2,1",options="header"]
+|===
+| ID | Claim | Agda (§5) | pwg
+
+| A-1
+| For a dioid `R` whose 𝟘 absorbs on the left, `Affine R` (pairs, with
+(a₁ , b₁) ⊗ (a₂ , b₂) = (a₁ ⊗ a₂ , (b₁ ⊗ a₂) ⊕ b₂) and componentwise ⊕) is a
+`ResourceAlgebra`.
+| `PROVEN` (`⊗a-assoc`, `⊗a-unitˡ`, `⊗a-unitʳ`, `Affine`)
+| ungraded
+
+| A-2
+| `Affine R` is a dioid, hence ordered.
+| `PROVEN` (`Affine-dioid`, `Affine-ordered`)
+| ungraded
+
+| A-3
+| `act x (a , b) = (x ⊗ a) ⊕ b` is an action of the sequence monoid on
+states, and alternatives act pointwise.
+| `PROVEN` (`act-𝟙`, `act-⊗`, `act-⊕`)
+| ungraded
+
+| A-4
+| `R` embeds by a ↦ (a , 𝟘), preserving 𝟙, ⊗ and ⊕.
+| `PROVEN` (`lin-𝟙`, `lin-⊗`, `lin-⊕`)
+| ungraded
+
+| R-1
+| Growing by d from peak P and level u gives peak max P (u + d) and level
+u + d; two growths compose to one.
+| `PROVEN` (`grow-peak`, `grow-level`, `grow-+`)
+| ungraded
+
+| R-2
+| A reset with overhead s to residue r gives peak max (max P (u + s)) r and
+level r, whatever the entry state was.
+| `PROVEN` (`reset-peak`, `reset-level`, `reset-forgets`); control
+`tests/reject/ResetRemembersLevel.agda`
+| ungraded
+
+| R-3
+| The peak after a reset is at most W when P, u + s and r are; and if it
+is at most W then u + s is.
+| `PROVEN` (`reset-fits`, `reset-needs`)
+| ungraded
+
+| R-4
+| The grade of a concatenation of step lists is the product of their
+grades, and acting with a history is acting with its steps in order.
+| `PROVEN` (`run-++`, `act-run`)
+| ungraded
+|===
 
 == Correspondences with other repositories (not graded)
 
@@ -1143,6 +1224,24 @@ future import (echo → here, or here → echo) is `OPEN`.
 | `MinMax` is the bottleneck sequence that typed-wasm's `Tropical.tropMax`
 defines locally.
 | TESTED downstream: typed-wasm transcribes this instance (`ResourceAlgebra/MinMax.idr`), sets `tropMax = minMaxSeq` and defines no grade operation outside its kernel (`tools/check-grade-kernel.sh`); its transcription table is checked against this tree in Agda by `refl` (`tools/check-kernel-proofs.sh`). The Idris2 statements correspond by transcription (ASSUMED)
+
+| K-5
+| trope-checker's fidelity carrier ℕ ∪ {∞, ⊤} (its `spec/calculus.adoc`,
+"Coordinate 1" and "Machine carrier and the integer bound") reads losses
+as worst case: they add along a path, and the larger loss is kept where
+inputs fuse. Under that reading `val n` here is its finite loss `n`, and
+`top` here (+∞, K-3) is its ∞ (`Total`, `Inf` in its Rust core). `top`
+here is *not* its ⊤ (`Unknown`, loss of unknown amount), which has no
+counterpart in `MaxPlusTop`. `bot` here (−∞, no path) has no counterpart
+there. Its Rust core saturates a finite sum above 2^63−1 to ∞, so
+"saturate to the top of `MaxPlusTop`" and "saturate to ∞" name the same
+element.
+| `OPEN`. Read by eye at trope-checker `e4ba2b4` and this tree at
+`d02ec24` (15 Dec 2026). trope-checker does not import or transcribe
+this instance, and no map between the two carriers is stated or proved
+in either repository. Whether its carrier becomes an instance from here
+with two adjoined tops is its ADR 0005, item D6: recorded there, not
+decided.
 |===
 
 == Open (not proved)
