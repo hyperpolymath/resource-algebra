@@ -28,6 +28,14 @@
   only). The `pwg` column of `PROOF-STATUS.adoc` now states each row's
   derived grade; before this it read `ungraded` for every row.
 
+== 2026-12-15: Correspondence row K-5 (trope-checker's reading of `top`)
+
+* `docs/status/PROOF-STATUS.adoc`, "Correspondences with other repositories
+  (not graded)", gains K-5: under trope-checker's worst-case reading of
+  fidelity, `MaxPlusTop`'s `top` is its ∞ (`Total`), not its ⊤ (`Unknown`).
+  `OPEN`, read by eye; nothing is imported and no map is proved. The row is
+  not graded, so the census is still 55 theory rows. No proof source changed.
+
 == 2026-12-05: Partial loop grade for signed drift (D-9, D-10); the trough (T-1 to T-5)
 
 * D-9: `Star.agda` gains `IsStarOn`, the star laws for the bodies that
