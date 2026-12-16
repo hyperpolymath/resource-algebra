@@ -195,11 +195,6 @@ dependencies:
         commit: 'sha1-32491538473d282b03c60123adbd44def9677079'
         owner_id: 75048950
         repo_id: 623796603
-    'hyperpolymath/proven-cicd-and-workflows@a0760cea695a815a96b3944f3d03ee015da856d0':
-        ref: 'main'
-        commit: 'sha1-a0760cea695a815a96b3944f3d03ee015da856d0'
-        owner_id: 6759885
-        repo_id: 1326697643
     'hyperpolymath/smtp-notify-action@v0.5.1':
         ref: 'v0.5.1'
         commit: 'sha1-e384daf6167a7a7567642d6a62060106244d2413'
