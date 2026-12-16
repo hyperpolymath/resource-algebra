@@ -1153,6 +1153,24 @@ future import (echo → here, or here → echo) is `OPEN`.
 | `MinMax` is the bottleneck sequence that typed-wasm's `Tropical.tropMax`
 defines locally.
 | TESTED downstream: typed-wasm transcribes this instance (`ResourceAlgebra/MinMax.idr`), sets `tropMax = minMaxSeq` and defines no grade operation outside its kernel (`tools/check-grade-kernel.sh`); its transcription table is checked against this tree in Agda by `refl` (`tools/check-kernel-proofs.sh`). The Idris2 statements correspond by transcription (ASSUMED)
+
+| K-5
+| trope-checker's fidelity carrier ℕ ∪ {∞, ⊤} (its `spec/calculus.adoc`,
+"Coordinate 1" and "Machine carrier and the integer bound") reads losses
+as worst case: they add along a path, and the larger loss is kept where
+inputs fuse. Under that reading `val n` here is its finite loss `n`, and
+`top` here (+∞, K-3) is its ∞ (`Total`, `Inf` in its Rust core). `top`
+here is *not* its ⊤ (`Unknown`, loss of unknown amount), which has no
+counterpart in `MaxPlusTop`. `bot` here (−∞, no path) has no counterpart
+there. Its Rust core saturates a finite sum above 2^63−1 to ∞, so
+"saturate to the top of `MaxPlusTop`" and "saturate to ∞" name the same
+element.
+| `OPEN`. Read by eye at trope-checker `e4ba2b4` and this tree at
+`d02ec24` (15 Dec 2026). trope-checker does not import or transcribe
+this instance, and no map between the two carriers is stated or proved
+in either repository. Whether its carrier becomes an instance from here
+with two adjoined tops is its ADR 0005, item D6: recorded there, not
+decided.
 |===
 
 == Open (not proved)
