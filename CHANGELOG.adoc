@@ -1,5 +1,27 @@
 == Changelog
 
+== 2026-12-16: Proof receipt at 48510a6; 54 rows are PWG-2ii
+
+* Records `proofs.yml` run `49689204128` on main `48510a6`, the merge of
+  resource-algebra#71 and the first run on main that contains D-9, D-10 and
+  T-1 to T-5. All three legs passed: 26 expected rejections, 154 Rocq
+  theorems closed under the global context, and 168 of 168 Lean theorems
+  (plus the 6 of the M-2 bridge) free of axioms.
+* Its three rows are appended to `verification/receipts/runs.ledger` by
+  `--run-row` and `--record`. The runs at `ad2e624` are now derived
+  `superseded`.
+* Census: 54 of 55 rows are PWG-2ii, and M-2 stays ungraded (Lean bridge
+  only). The `pwg` column of `PROOF-STATUS.adoc` now states each row's
+  derived grade; before this it read `ungraded` for every row.
+
+== 2026-12-15: Correspondence row K-5 (trope-checker's reading of `top`)
+
+* `docs/status/PROOF-STATUS.adoc`, "Correspondences with other repositories
+  (not graded)", gains K-5: under trope-checker's worst-case reading of
+  fidelity, `MaxPlusTop`'s `top` is its ∞ (`Total`), not its ⊤ (`Unknown`).
+  `OPEN`, read by eye; nothing is imported and no map is proved. The row is
+  not graded, so the census is still 55 theory rows. No proof source changed.
+
 == 2026-12-05: Partial loop grade for signed drift (D-9, D-10); the trough (T-1 to T-5)
 
 * D-9: `Star.agda` gains `IsStarOn`, the star laws for the bodies that
