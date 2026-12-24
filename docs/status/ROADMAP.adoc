@@ -18,6 +18,61 @@ Initial development phase.
 * [ ] Comprehensive tests
 * [ ] Production ready
 
+== Position 2026-11-18
+
+Thread: `CI/gate` required check and coverage exemption. Written 2026-12-15 from
+repository state read that day; nothing here is newer than that.
+
+*What this thread did*
+
+* #41 (merged) added an in-workflow aggregate job to `.github/workflows/proofs.yml`
+  (`needs:` the proof legs and the coverage-exemption check; fails on failure,
+  cancellation, skipping, an empty set or malformed input, `scripts/ci-gate.sh`).
+  It was first named `CI/gate`.
+* #41 also added `.machine_readable/coverage-exemption.toml` and
+  `scripts/check-coverage-exemption.sh`: a declared "no measurable runtime code"
+  exemption that CI checks rather than trusts.
+* Evidence at the time: a scratch PR (#42, closed unmerged, branch deleted) planted
+  `src/planted.rs`; the exemption check and the gate both failed.
+
+*Since then, by others (read on `main`, not done by this thread)*
+
+* #43 renamed that job `Proofs verdict` and made the required context `CI/gate` a
+  commit status published by `.github/workflows/ci-gate.yml`, a thin caller of
+  `hyperpolymath/proven-cicd-and-workflows`. This thread did not review #43 and
+  has not run `ci-gate.yml`.
+* #40 removed `src/interface`, so the exemption file has no pending-removal entry
+  left; no edit was needed.
+* The live `code_coverage` rule is gone from ruleset 25434034.
+
+*Where it stands:* this thread's work is superseded in part by #43; the per-repo
+aggregate remains as `Proofs verdict`.
+
+*Open PRs and branches from this thread:* none besides the PR for this statement.
+
+*Not verified or not done*
+
+* `tests/workflows/ci_gate_test.sh` printed three FAIL lines ("planted job name
+  CI/gate not detected") when run locally on 2026-12-15. Cause: that container's
+  `yq` was the Python v3 wrapper, which prints JSON-quoted strings; with mikefarah
+  yq v4.44.3 every case passed. The test now refuses a non-mikefarah `yq` by name.
+  Whether CI runs it with mikefarah yq v4 was not checked.
+* shellcheck and asciidoctor were not run.
+* Nothing was done in `mathesis` or `januskey` (push access to `mathesis` was
+  denied; `januskey` was never briefed to this thread).
+
+*What the owner must decide*
+
+* Whether the template caller in `rsr-template-repo#433` (state not checked; no
+  access from this thread) or `ci-gate.yml` is the canonical `CI/gate` producer.
+* Who may add `CI/gate` to `januskey` and `mathesis`.
+
+*Next steps, in order*
+
+. Confirm CI runs `ci_gate_test.sh` with mikefarah yq v4.
+. Keep the `needs:` drift test whichever producer the owner picks.
+. Optionally fold `quality.yml` and `estate-rules.yml` into the verdict.
+
 == Blockers and Next Actions
 
 === PN-7: image-pinned receipts for the Agda and Lean legs (blocked)
