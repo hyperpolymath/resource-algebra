@@ -28,6 +28,9 @@ grep -q '^    name: Proofs verdict$' "$wf" && echo "ok   job name is exactly Pro
 # `CI/gate` belongs to the suite publisher (ci-gate.yml, a commit status): no workflow job may be named it.
 # Job names are read as parsed YAML (yq v4), so plain, double-quoted and single-quoted spellings all count.
 command -v yq >/dev/null 2>&1 || { echo "FAIL yq (mikefarah v4) is required"; exit 2; }
+# The Python `yq` (kislyuk, v3) is a different tool under the same name: it prints JSON-quoted strings, so
+# every planted-name case would fail for the wrong reason. Refuse it by name instead of misreporting.
+yq --version 2>&1 | grep -q 'mikefarah/yq' || { echo "FAIL yq is not mikefarah v4 ($(yq --version 2>&1 | head -1))"; exit 2; }
 has_cigate_job() { # has_cigate_job DIR
   local f
   for f in "$1"/*.yml "$1"/*.yaml; do
