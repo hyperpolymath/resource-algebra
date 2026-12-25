@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = resource-algebra — Proof Status
-:revdate: 2026-12-16
+:revdate: 2026-12-25
 
 Every row is a theory theorem (`PROOF-NEEDS.adoc`). Records follow
 `3-practice/PROOF-POLICY.adoc` in `hyperpolymath/standards`, which keeps
@@ -16,9 +16,10 @@ asserted. The values, weakest first, are `ungraded`, `3`, `2i`, `2ii` and
 
 == Census
 
-Out of 63 theory rows: PWG-1: 0 · PWG-2ii: 54 · PWG-2i: 0 · PWG-3: 0 ·
-ungraded: 9 (M-2; and A-1 to A-4 and R-1 to R-4, added 2026-12-16 after the
-receipt below, with no receipt and no Rocq or Lean leg yet). The proof receipt
+Out of 71 theory rows: PWG-1: 0 · PWG-2ii: 54 · PWG-2i: 0 · PWG-3: 0 ·
+ungraded: 17 (M-2; A-1 to A-4 and R-1 to R-4, added 2026-12-16 after the
+receipt below; and G-1 to G-8, added 2026-12-25; the sixteen later rows have
+no receipt and no Rocq or Lean leg yet). The proof receipt
 (`verification/receipts/resource-algebra-proofs_praxis.deed`) names source
 commit `48510a66cd076fe0bda2f386d3d3b141606aff7e`, the head of main on
 2026-12-16 (the merge of resource-algebra#71), whose `proofs.yml` run
@@ -1200,6 +1201,114 @@ grades, and acting with a history is acting with its steps in order.
 | `PROVEN` (`run-++`, `act-run`)
 | ungraded
 |===
+
+== Matrices and the Kleene star (Finite.agda, Matrix.agda, MatrixStar.agda, MatrixStabilise.agda, FloydWarshall.agda, MatrixInstances.agda)
+
+Square matrices over an annihilating dioid (`ResourceAlgebra` + `IsDioid` +
+`IsAnnihilating`), the truncated Kleene star `matStar A = I ⊕ A ⊕ … ⊕ A^(n-1)`
+of an n × n matrix, and Floyd–Warshall. These are standard results (Kleene;
+Conway; Carré; Lehmann 1977; Gondran and Minoux; Roy 1959, Floyd 1962,
+Warshall 1962): nothing here is new mathematics. They are the Agda leg of
+Lean modules in hyperpolymath/tropical-types (`Resource/MatAlgebra.lean` to
+`Resource/FloydWarshall.lean`), which at the time of writing are in open pull
+requests there (tropical-types#73, #74), not on its main branch.
+
+The two interfaces force these differences from the Lean statements:
+
+* Matrix equality is pointwise (`A ≈ B` is `∀ i j → A i j ≡ B i j`). Lean
+states `A = B` by function extensionality, which `--safe --without-K` Agda
+does not have.
+* The carrier is a dioid: Core's `⊕` is always idempotent. Lean's
+`ResourceSemiring` is not idempotent, so its matrix laws and Bellman
+recurrences hold for every semiring and these do not; Lean's hypothesis
+"`⊞` is idempotent" has no counterpart, and Lean's refutation of leastness
+without idempotence cannot be stated here.
+* The hypothesis for stabilisation is `∀ a → a ≼ 𝟙` (the unit is the greatest
+grade, as in `Star.agda`'s `unit-top-star`). Lean's `UnitAbsorbs` is
+`one ⊞ c = one`. They differ by commutativity of `⊕` only.
+* The walks characterisation is stated in the order (every walk of length p
+is below `A^p`, and `A^p` is the least such bound), where Lean has an
+equation with a sum over an enumerated list of all sequences.
+* Cycle-cutting drops the walk up to a repeated vertex, where Lean splits the
+list in three and compares open weights. Lean's `openWeight`, `endVertex`
+and `allSeqs` have no counterpart.
+* Pigeonhole returns a duplicate (`Dup`), where Lean proves `¬ Nodup`.
+* Lean's refutations at max-plus (no stabilisation; Floyd–Warshall differs
+from `matStar`) are not ported. K-2 already records that MaxPlus has no star.
+
+These rows were checked with Agda 2.6.3 by `scripts/check-agda.sh` on the
+branch that adds them (the pinned Agda is 2.6.4.3: not run on it here). They
+have no receipt and no Rocq or Lean leg in this repository, so each is
+`ungraded`. The tropical-types Lean proofs are over a different interface and
+are not this repository's Lean leg; no statement correspondence is claimed
+beyond the reading above.
+
+[cols="1,4,2,1",options="header"]
+|===
+| ID | Claim | Agda (§5) | pwg
+
+| G-1
+| A list over `Fin n` that is longer than n has a duplicate.
+| `PROVEN` (`pigeonhole-list`, `pigeonhole`)
+| ungraded
+
+| G-2
+| n × n matrices over an annihilating dioid satisfy the semiring laws
+entrywise: multiplication is associative, distributes over addition on both
+sides, has the identity matrix as unit and the zero matrix as annihilator,
+and is monotone.
+| `PROVEN` (`matMul-assoc`, `matMul-distribˡ`, `matMul-distribʳ`,
+`matMul-idˡ`, `matMul-idʳ`, `matMul-zeroˡ`, `matMul-zeroʳ`, `matMul-monoˡ`,
+`matMul-monoʳ`)
+| ungraded
+
+| G-3
+| The partial sums S(p) = I ⊕ … ⊕ A^(p-1) satisfy S(p+1) ≈ I ⊕ A·S(p) and
+S(p+1) ≈ I ⊕ S(p)·A; powers add, A^(p+q) ≈ A^p·A^q.
+| `PROVEN` (`bellman`, `bellmanʳ`, `matPow-add`, `matPow-succʳ`)
+| ungraded
+
+| G-4
+| If S(p+1) ≈ S(p) then S(k+p) ≈ S(p) for every k, and S(p) solves
+X ≈ I ⊕ A·X and X ≈ I ⊕ X·A.
+| `PROVEN` (`stable`, `fixpoint`, `fixpointʳ`)
+| ungraded
+
+| G-5
+| Every solution X of X ≈ I ⊕ A·X satisfies X ≈ S(p) ⊕ A^p·X; every S(p), and
+so `matStar A`, is below every X with I ⊕ A·X ≼ X.
+| `PROVEN` (`fixpoint-unfold`, `powSum-least`, `star-least`)
+| ungraded
+
+| G-6
+| Entry (i,j) of A^p is the least upper bound of the weights of the walks of
+length p from i to j.
+| `PROVEN` (`walk-≼-pow`, `pow-lub`)
+| ungraded
+
+| G-7
+| If 𝟙 is the greatest grade, the partial sums of an n × n matrix stop
+growing at n: S(n+1) ≈ S(n). So `matStar A` solves X ≈ I ⊕ A·X and
+X ≈ I ⊕ X·A and is the least solution. Loss and MinMax are such dioids.
+| `PROVEN` (`stabilises`, `star-fixpoint`, `star-fixpointʳ`,
+`powSum-eq-star`, `star-least-fixpoint`, `Loss-star-fixpoint`,
+`MinMax-star-fixpoint`)
+| ungraded
+
+| G-8
+| If 𝟙 is the greatest grade, Floyd–Warshall (start from I ⊕ A, then for
+each vertex k replace D(i,j) by D(i,j) ⊕ D(i,k) ⊗ D(k,j)) computes
+`matStar A`.
+| `PROVEN` (`floydWarshall-≈-star`, `Loss-floydWarshall`,
+`MinMax-floydWarshall`); evaluated on three graphs in
+`tests/unit/FloydWarshallTest.agda`; control
+`tests/reject/FloydWarshallKeepsDirectEdge.agda`
+| ungraded
+|===
+
+Not formalised: the general elimination step with the pivot's own star
+(needed when 𝟙 is not the greatest grade); in-place update and complexity;
+Dijkstra; the determinant.
 
 == Correspondences with other repositories (not graded)
 
