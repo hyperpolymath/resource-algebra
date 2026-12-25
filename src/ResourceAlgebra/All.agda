@@ -30,3 +30,4 @@ import ResourceAlgebra.Matrix
 import ResourceAlgebra.MatrixStar
 import ResourceAlgebra.MatrixStabilise
 import ResourceAlgebra.FloydWarshall
+import ResourceAlgebra.MatrixInstances
