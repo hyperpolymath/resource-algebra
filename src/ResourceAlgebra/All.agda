@@ -25,3 +25,4 @@ import ResourceAlgebra.Product
 import ResourceAlgebra.Instances.Trough
 import ResourceAlgebra.Affine
 import ResourceAlgebra.Instances.Reset
+import ResourceAlgebra.Finite
