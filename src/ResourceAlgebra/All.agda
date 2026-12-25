@@ -27,3 +27,4 @@ import ResourceAlgebra.Affine
 import ResourceAlgebra.Instances.Reset
 import ResourceAlgebra.Finite
 import ResourceAlgebra.Matrix
+import ResourceAlgebra.MatrixStar
