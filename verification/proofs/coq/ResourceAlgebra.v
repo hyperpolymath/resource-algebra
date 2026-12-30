@@ -1803,6 +1803,292 @@ Proof.
   apply shwm_eq; simpl; fin_goals.
 Defined.
 
+(** * The loop grade of signed drift (D-9, D-10) and the trough (T-1 .. T-5)
+
+    Agda: Star.agda (D-9, D-10), Product.agda and Instances/Trough.agda
+    (T-1 .. T-5). *)
+
+(** The SHWM order, componentwise. *)
+Definition dle (a b : Drift) : Prop :=
+  match a, b with
+  | ninf, _ => True
+  | dfin _, ninf => False
+  | dfin x, dfin y => (x <= y)%Z
+  end.
+
+Lemma le_S : forall a b, Le SHWM a b <-> speak a <= speak b /\ dle (sdrift a) (sdrift b).
+Proof.
+  intros [p n bd] [q m bd']; unfold Le; simpl; split.
+  - intro e. pose proof (f_equal speak e) as e1. pose proof (f_equal sdrift e) as e2.
+    simpl in e1, e2. rewrite rmax_eq in e1. split; [lia|].
+    destruct n, m; simpl in *; try discriminate; auto.
+    injection e2; intro. lia.
+  - intros [h1 h2]. apply shwm_eq; simpl; [rewrite rmax_eq; lia|].
+    destruct n, m; simpl in *; try contradiction; try reflexivity. f_equal; lia.
+Qed.
+
+(** A loop grade on part of an algebra. *)
+Record IsStarOn (R : ResourceAlgebra) (P : Grade R -> Prop)
+       (star : Grade R -> Grade R) : Prop := {
+  son_unfold : forall a, P a -> radd R (rone R) (rmul R a (star a)) = star a;
+  son_leastl : forall a b x, P a ->
+    Le R (radd R b (rmul R a x)) x -> Le R (rmul R (star a) b) x;
+  son_leastr : forall a b x, P a ->
+    Le R (radd R b (rmul R x a)) x -> Le R (rmul R b (star a)) x
+}.
+
+Definition NoGain (a : SGrade) : Prop := Le Drift_RA (sdrift a) dzero.
+
+Definition capS (p : nat) : SGrade := shwm p ninf eq_refl.
+
+Definition starS (a : SGrade) : SGrade := addS oneS (capS (speak a)).
+
+Ltac nogain h :=
+  unfold NoGain, Le in h; simpl in h;
+  try (injection h; clear h; intro h).
+
+(** Unfold the order and every grade, then [lia]. *)
+Ltac crushS :=
+  repeat rewrite le_S in *;
+  repeat match goal with
+         | a : SGrade |- _ => destruct a
+         | h : _ /\ _ |- _ => destruct h
+         end;
+  unfold pkd in *; simpl in *;
+  repeat match goal with
+         | d : Drift |- _ => destruct d
+         end;
+  simpl in *; unfold_rmm; rewrite ?rmax_eq in *;
+  repeat match goal with
+         | h : Z.leb _ _ = true |- _ => apply Z.leb_le in h
+         | h : dfin _ = dfin _ |- _ => injection h; clear h; intro h
+         end;
+  try (split; [lia|]); simpl; try exact I; try lia; try contradiction.
+
+(** D-9: every body that does not gain has a loop grade. *)
+Lemma SHWM_star_on : IsStarOn SHWM NoGain starS.
+Proof.
+  split.
+  - intros [p [|z] bd] h; apply shwm_eq; simpl; unfold_rmm;
+      try reflexivity; nogain h; unfold dzero; simpl in *; try lia.
+    all: f_equal; lia.
+  - intros [p n bd] [q m bd1] [r k bd2] _ h; crushS.
+  - intros [p n bd] [q m bd1] [r k bd2] _ h; crushS.
+Qed.
+
+(** D-10: a fixed point forces the body not to gain. *)
+Lemma fixpoint_no_gain : forall a s, addS oneS (mulS a s) = s -> NoGain a.
+Proof.
+  intros [p n bd] [q m bd'] e. pose proof (f_equal sdrift e) as e2. simpl in e2.
+  unfold NoGain, Le; simpl. destruct n, m; simpl in *; try reflexivity; try discriminate.
+  injection e2; intro. unfold dzero. f_equal. lia.
+Qed.
+
+Lemma SHWM_no_fixpoint_gain : forall a, ~ NoGain a -> NoFixpoint SHWM a.
+Proof. intros a ng s e. exact (ng (@fixpoint_no_gain a s e)). Qed.
+
+Lemma SHWM_fixpoint_iff : forall a,
+  (exists s, addS oneS (mulS a s) = s) <-> NoGain a.
+Proof.
+  intro a; split.
+  - intros [s e]. exact (@fixpoint_no_gain a s e).
+  - intro h. exists (starS a). exact (son_unfold SHWM_star_on a h).
+Qed.
+
+(** T-1: the product of two resource algebras. *)
+Section Product.
+  Variables A B : ResourceAlgebra.
+
+  Definition paddP (x y : Grade A * Grade B) : Grade A * Grade B :=
+    (radd A (fst x) (fst y), radd B (snd x) (snd y)).
+  Definition pmulP (x y : Grade A * Grade B) : Grade A * Grade B :=
+    (rmul A (fst x) (fst y), rmul B (snd x) (snd y)).
+
+  Lemma Prod_alt : IsAltMonoid paddP (rzero A, rzero B).
+  Proof.
+    split; intros; repeat match goal with p : (_ * _)%type |- _ => destruct p end;
+      unfold paddP; simpl; f_equal;
+      first [ apply (alt_assoc (ralt _)) | apply (alt_comm (ralt _))
+            | apply (alt_idem (ralt _)) | apply (alt_unitl (ralt _)) ].
+  Qed.
+
+  Lemma Prod_seq : IsSeqMonoid pmulP (rone A, rone B).
+  Proof.
+    split; intros; repeat match goal with p : (_ * _)%type |- _ => destruct p end;
+      unfold pmulP; simpl; f_equal;
+      first [ apply (seq_assoc (rseq _)) | apply (seq_unitl (rseq _))
+            | apply (seq_unitr (rseq _)) ].
+  Qed.
+
+  Definition Prod : ResourceAlgebra :=
+    {| Grade := (Grade A * Grade B)%type; radd := paddP; rmul := pmulP;
+       rzero := (rzero A, rzero B); rone := (rone A, rone B);
+       ralt := Prod_alt; rseq := Prod_seq |}.
+
+  Lemma le_pair : forall x y, Le Prod x y <-> Le A (fst x) (fst y) /\ Le B (snd x) (snd y).
+  Proof.
+    intros [a b] [c d]; unfold Le; simpl; unfold paddP; simpl; split.
+    - intro e. injection e; auto.
+    - intros [p q]. rewrite p, q. reflexivity.
+  Qed.
+
+  Lemma Prod_dioid : IsDioid A -> IsDioid B -> IsDioid Prod.
+  Proof.
+    intros dA dB; split; intros; repeat match goal with p : (_ * _)%type |- _ => destruct p end;
+      simpl; unfold pmulP, paddP; simpl; f_equal;
+      first [ apply (distribl dA) | apply (distribl dB)
+            | apply (distribr dA) | apply (distribr dB) ].
+  Qed.
+
+  Definition pi1 : Hom Prod A.
+  Proof. refine {| hmap := fun x : Grade Prod => fst x |}; intros; reflexivity. Defined.
+  Definition pi2 : Hom Prod B.
+  Proof. refine {| hmap := fun x : Grade Prod => snd x |}; intros; reflexivity. Defined.
+End Product.
+
+Definition Trough : ResourceAlgebra := Prod SHWM SHWM.
+
+Lemma Trough_dioid : IsDioid Trough.
+Proof. exact (Prod_dioid SHWM_dioid SHWM_dioid). Qed.
+
+Lemma Trough_ordered : IsOrdered Trough.
+Proof. exact (dioid_ordered Trough_dioid). Qed.
+
+Definition entry (g : Grade Trough) : nat := speak (snd g).
+
+(** T-2: the maps back. *)
+Definition run_hom : Hom Trough SHWM := pi1 SHWM SHWM.
+Definition mirror_hom : Hom Trough SHWM := pi2 SHWM SHWM.
+Definition to_HWM : LaxHom Trough HWM := comp_lax clamp_lax (lax run_hom).
+
+(** Walks. *)
+Definition stepS (x : Z) : SGrade.
+Proof.
+  refine (shwm (dclamp (dmax (pkd 0) (dfin x))) (dfin x) _).
+  simpl; apply Z.leb_le; lia.
+Defined.
+
+Fixpoint foldS (w : list Z) : SGrade :=
+  match w with nil => oneS | cons x w => mulS (stepS x) (foldS w) end.
+
+Definition tstep (x : Z) : Grade Trough := (stepS x, stepS (- x)%Z).
+
+Fixpoint walk (w : list Z) : Grade Trough :=
+  match w with nil => rone Trough | cons x w => rmul Trough (tstep x) (walk w) end.
+
+Fixpoint zsum (w : list Z) : Z :=
+  match w with nil => 0%Z | cons x w => (x + zsum w)%Z end.
+
+Lemma walk_split : forall w, walk w = (foldS w, foldS (List.map Z.opp w)).
+Proof. induction w as [|x w IH]; simpl; [reflexivity|]. rewrite IH. reflexivity. Qed.
+
+Lemma walk_app : forall u v, walk (u ++ v) = rmul Trough (walk u) (walk v).
+Proof.
+  induction u as [|x u IH]; intro v; simpl.
+  - symmetry. apply (seq_unitl (rseq Trough)).
+  - rewrite IH. symmetry. apply (seq_assoc (rseq Trough)).
+Qed.
+
+(** T-4: every prefix sum is at most the peak, and at least minus the
+    entry. *)
+Lemma peak_bound : forall u v, (zsum u <= Z.of_nat (speak (foldS (u ++ v))))%Z.
+Proof.
+  induction u as [|x u IH]; intro v; simpl; [lia|].
+  specialize (IH v). destruct (foldS (u ++ v)) as [q m bd]; simpl in *. lia.
+Qed.
+
+Lemma zsum_opp : forall w, zsum (List.map Z.opp w) = (- zsum w)%Z.
+Proof. induction w as [|x w IH]; simpl; [reflexivity|]. rewrite IH. lia. Qed.
+
+Lemma entry_bound : forall u v, (- zsum u <= Z.of_nat (entry (walk (u ++ v))))%Z.
+Proof.
+  intros u v. unfold entry. rewrite walk_split, List.map_app. simpl.
+  rewrite <- zsum_opp. apply peak_bound.
+Qed.
+
+(** T-3: the triple (peak, drift, entry) is not enough. *)
+Definition triple (g : Grade Trough) : nat * Drift * nat :=
+  (speak (fst g), sdrift (fst g), entry g).
+
+Lemma triple_add : forall g h,
+  triple (radd Trough g h)
+  = (Nat.max (speak (fst g)) (speak (fst h)),
+     dmax (sdrift (fst g)) (sdrift (fst h)), Nat.max (entry g) (entry h)).
+Proof. intros [[p n b] [e m c]] [[p' n' b'] [e' m' c']]. unfold triple, entry; simpl.
+  rewrite !rmax_eq. reflexivity. Qed.
+
+Definition lose_or_gain : Grade Trough := radd Trough (tstep (-1)%Z) (tstep 1%Z).
+Definition gain_or_dip : Grade Trough := radd Trough (tstep 1%Z) (walk ((-1)%Z :: 1%Z :: nil)).
+Definition lose_two : Grade Trough := tstep (-2)%Z.
+
+Lemma same_triple : triple lose_or_gain = triple gain_or_dip.
+Proof. reflexivity. Qed.
+
+Lemma entries_differ :
+  entry (rmul Trough lose_or_gain lose_two) = 3 /\ entry (rmul Trough gain_or_dip lose_two) = 2.
+Proof. split; reflexivity. Qed.
+
+Lemma no_triple_seq :
+  ~ exists op, forall g h, triple (rmul Trough g h) = op (triple g) (triple h).
+Proof.
+  intros [op f].
+  pose proof (f lose_or_gain lose_two) as e1. pose proof (f gain_or_dip lose_two) as e2.
+  rewrite <- same_triple in e2. rewrite <- e2 in e1. discriminate e1.
+Qed.
+
+(** T-5: programs with alternatives; the grade is sound for every run. *)
+Inductive Prog : Type :=
+| skip : Prog
+| act : Z -> Prog
+| pseq : Prog -> Prog -> Prog
+| por : Prog -> Prog -> Prog.
+
+Fixpoint pgrade (P : Prog) : Grade Trough :=
+  match P with
+  | skip => rone Trough
+  | act x => tstep x
+  | pseq P Q => rmul Trough (pgrade P) (pgrade Q)
+  | por P Q => radd Trough (pgrade P) (pgrade Q)
+  end.
+
+Inductive Runs : Prog -> list Z -> Prop :=
+| r_skip : Runs skip nil
+| r_act : forall x, Runs (act x) (x :: nil)
+| r_seq : forall P Q u v, Runs P u -> Runs Q v -> Runs (pseq P Q) (u ++ v)
+| r_left : forall P Q w, Runs P w -> Runs (por P Q) w
+| r_right : forall P Q w, Runs Q w -> Runs (por P Q) w.
+
+Lemma run_sound : forall P w, Runs P w -> Le Trough (walk w) (pgrade P).
+Proof.
+  induction 1; cbn [pgrade].
+  - apply le_refl.
+  - cbn [walk]. rewrite (seq_unitr (rseq Trough)). apply le_refl.
+  - rewrite walk_app. eapply le_trans.
+    + apply (mono_r Trough_ordered). exact IHRuns1.
+    + apply (mono_l Trough_ordered). exact IHRuns2.
+  - eapply le_trans; [exact IHRuns|]. apply add_upperl.
+  - eapply le_trans; [exact IHRuns|]. apply add_upperr.
+Qed.
+
+Lemma speak_mono : forall a b, Le SHWM a b -> speak a <= speak b.
+Proof. intros a b h. apply le_S in h. tauto. Qed.
+
+Lemma safe_entry : forall P u v, Runs P (u ++ v) ->
+  (- zsum u <= Z.of_nat (entry (pgrade P)))%Z.
+Proof.
+  intros P u v r. pose proof (entry_bound u v) as h.
+  pose proof (proj2 (proj1 (le_pair _ _) (run_sound r))) as m.
+  apply speak_mono in m. unfold entry in *. lia.
+Qed.
+
+Lemma safe_peak : forall P u v, Runs P (u ++ v) ->
+  (zsum u <= Z.of_nat (speak (fst (pgrade P))))%Z.
+Proof.
+  intros P u v r. pose proof (peak_bound u v) as h.
+  pose proof (proj1 (proj1 (le_pair _ _) (run_sound r))) as m.
+  apply speak_mono in m. rewrite walk_split in m. cbn [fst] in m. lia.
+Qed.
+
 (** * Assumptions (PROOF-POLICY §8.4): each must print "Closed under the
     global context". *)
 Print Assumptions alt_unitr.
@@ -1942,3 +2228,20 @@ Print Assumptions bic_injective.
 Print Assumptions bic_onto.
 Print Assumptions bic_HWM.
 Print Assumptions HWM_bic.
+Print Assumptions SHWM_star_on.
+Print Assumptions fixpoint_no_gain.
+Print Assumptions SHWM_no_fixpoint_gain.
+Print Assumptions SHWM_fixpoint_iff.
+Print Assumptions Prod_dioid.
+Print Assumptions Trough_dioid.
+Print Assumptions Trough_ordered.
+Print Assumptions run_hom.
+Print Assumptions mirror_hom.
+Print Assumptions to_HWM.
+Print Assumptions walk_app.
+Print Assumptions peak_bound.
+Print Assumptions entry_bound.
+Print Assumptions no_triple_seq.
+Print Assumptions run_sound.
+Print Assumptions safe_entry.
+Print Assumptions safe_peak.

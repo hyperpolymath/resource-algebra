@@ -21,3 +21,13 @@ import ResourceAlgebra.Parallel
 import ResourceAlgebra.Star
 import ResourceAlgebra.Drift
 import ResourceAlgebra.Instances.SignedHWM
+import ResourceAlgebra.Product
+import ResourceAlgebra.Instances.Trough
+import ResourceAlgebra.Affine
+import ResourceAlgebra.Instances.Reset
+import ResourceAlgebra.Finite
+import ResourceAlgebra.Matrix
+import ResourceAlgebra.MatrixStar
+import ResourceAlgebra.MatrixStabilise
+import ResourceAlgebra.FloydWarshall
+import ResourceAlgebra.MatrixInstances

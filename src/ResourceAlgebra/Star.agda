@@ -64,6 +64,14 @@ module _ (R : ResourceAlgebra) where
         subst (λ z → z ≼ x) (sym (S.unitʳ b)) (≼-trans (⊕-upperˡ b (x ⊗ a)) h)
     }
 
+  -- A loop grade on part of the algebra: the same laws, for the bodies
+  -- that satisfy P.  IsStar is the case P = everything.
+  record IsStarOn (P : Grade → Set) (star : Grade → Grade) : Set where
+    field
+      unfold : ∀ a → P a → 𝟙 ⊕ (a ⊗ star a) ≡ star a
+      leastˡ : ∀ a b x → P a → (b ⊕ (a ⊗ x)) ≼ x → (star a ⊗ b) ≼ x
+      leastʳ : ∀ a b x → P a → (b ⊕ (x ⊗ a)) ≼ x → (b ⊗ star a) ≼ x
+
   -- A grade whose loop equation has no solution rules a star out.
   NoFixpoint : Grade → Set
   NoFixpoint a = ∀ s → (𝟙 ⊕ (a ⊗ s)) ≢ s
@@ -203,3 +211,131 @@ module _ where
 
   SHWM-no-star : (star : SH.Grade → SH.Grade) → ¬ IsStar SHWM star
   SHWM-no-star = no-star SHWM (shwm 1 (pk 1) tt) SHWM-no-fixpoint
+
+----------------------------------------------------------------------
+-- D-9: signed drift has a loop grade for every body that does not gain
+--
+-- A body whose drift is at most 0 can run any number of times: the run
+-- never climbs above the body's own peak, and doing nothing ends at 0.
+-- So its loop grade is 𝟙 ⊕ cap p, where cap p reaches the body's peak p
+-- and never finishes (drift −∞): peak p, drift 0.  No top is needed.
+--
+-- D-10: and for no other body.  A body with drift above 0 has no fixed
+-- point at all (D-6 is the case drift 1), so the loop grade is defined
+-- exactly where any fixed point exists (SHWM-fixpoint-iff).
+module _ where
+  open import ResourceAlgebra.Drift
+    using (Int; pos; negsuc; Drift; −∞; fin; pk; 0d; maxd; _+d_; _≼d_;
+           Drift-RA; Drift-dioid; pk-clamp; pk-injective; ≼d-cancelʳ)
+  open import ResourceAlgebra.Instances.SignedHWM as SH
+    using (SHWM; SHWM-dioid; shwm; shwm-≡; _⊗s_; _⊕s_; 𝟙s; alloc-one)
+  private
+    module S  = ResourceAlgebra SHWM
+    module SA = IsAltMonoid (ResourceAlgebra.alt SHWM)
+    module SS = IsSeqMonoid (ResourceAlgebra.seq SHWM)
+    module SD = IsDioid SHWM-dioid
+    module SO = IsOrdered SH.SHWM-ordered
+    module D  = ResourceAlgebra Drift-RA
+    module DA = IsAltMonoid (ResourceAlgebra.alt Drift-RA)
+    module DS = IsSeqMonoid (ResourceAlgebra.seq Drift-RA)
+    module DO = IsOrdered (IsDioid.ordered Drift-dioid)
+
+  -- A body that does not gain.
+  NoGain : SH.Grade → Set
+  NoGain a = SH.drift a ≼d 0d
+
+  -- Reach p, and never finish.
+  cap : Nat → SH.Grade
+  cap p = shwm p −∞ tt
+
+  star-s : SH.Grade → SH.Grade
+  star-s a = 𝟙s ⊕s cap (SH.peak a)
+
+  cap-≼ : ∀ a → cap (SH.peak a) S.≼ a
+  cap-≼ (shwm p n _) = shwm-≡ (max-idem p) refl
+
+  -- What never finishes ignores what comes after it.
+  cap-seqˡ : ∀ p b → cap p ⊗s b ≡ cap p
+  cap-seqˡ p (shwm q m _) = shwm-≡ refl refl
+
+  -- After a body that does not gain, its own peak is not exceeded again.
+  seq-cap : ∀ a → NoGain a → a ⊗s cap (SH.peak a) ≡ cap (SH.peak a)
+  seq-cap (shwm p −∞      _) h = shwm-≡ refl refl
+  seq-cap (shwm p (fin x) _) h =
+    shwm-≡ (pk-injective
+             (trans (pk-clamp p (fin x +d pk p))
+             (trans (DA.comm (pk p) (fin x +d pk p))
+                    (subst (λ z → (fin x +d pk p) ≼d z) (DS.unitˡ (pk p))
+                           (DO.⊗-monoʳ (pk p) {fin x} {0d} h)))))
+           refl
+
+  unit-cap : ∀ a → NoGain a → 𝟙s ⊕s a ≡ 𝟙s ⊕s cap (SH.peak a)
+  unit-cap (shwm p n _) h = shwm-≡ refl (trans (DA.comm 0d n) h)
+
+  SHWM-star-on : IsStarOn SHWM NoGain star-s
+  SHWM-star-on = record { unfold = unfold ; leastˡ = leastˡ ; leastʳ = leastʳ }
+    where
+    unfold : ∀ a → NoGain a → 𝟙s ⊕s (a ⊗s star-s a) ≡ star-s a
+    unfold a h =
+      trans (cong (𝟙s ⊕s_) (SD.distribˡ a 𝟙s c))
+      (trans (cong (𝟙s ⊕s_) (cong₂ _⊕s_ (SS.unitʳ a) (seq-cap a h)))
+      (trans (sym (SA.assoc 𝟙s a c))
+      (trans (cong (_⊕s c) (unit-cap a h))
+      (trans (SA.assoc 𝟙s c c)
+             (cong (𝟙s ⊕s_) (SA.idem c))))))
+      where
+      c = cap (SH.peak a)
+
+    leastˡ : ∀ a b x → NoGain a → (b ⊕s (a ⊗s x)) S.≼ x → (star-s a ⊗s b) S.≼ x
+    leastˡ a b x _ h =
+      subst (λ z → z S.≼ x)
+            (sym (trans (SD.distribʳ 𝟙s c b)
+                        (cong₂ _⊕s_ (SS.unitˡ b) (cap-seqˡ (SH.peak a) b))))
+            (S.⊕-least b≼x c≼x)
+      where
+      c = cap (SH.peak a)
+      b≼x : b S.≼ x
+      b≼x = S.≼-trans (S.⊕-upperˡ b (a ⊗s x)) h
+      c≼x : c S.≼ x
+      c≼x = S.≼-trans (subst (λ z → z S.≼ (a ⊗s x)) (cap-seqˡ (SH.peak a) x)
+                             (SO.⊗-monoʳ x (cap-≼ a)))
+                      (S.≼-trans (S.⊕-upperʳ b (a ⊗s x)) h)
+
+    leastʳ : ∀ a b x → NoGain a → (b ⊕s (x ⊗s a)) S.≼ x → (b ⊗s star-s a) S.≼ x
+    leastʳ a b x _ h =
+      subst (λ z → z S.≼ x)
+            (sym (trans (SD.distribˡ b 𝟙s c) (cong (_⊕s (b ⊗s c)) (SS.unitʳ b))))
+            (S.⊕-least b≼x (S.≼-trans (SO.⊗-monoʳ c b≼x)
+                           (S.≼-trans (SO.⊗-monoˡ x (cap-≼ a)) xa≼x)))
+      where
+      c = cap (SH.peak a)
+      b≼x : b S.≼ x
+      b≼x = S.≼-trans (S.⊕-upperˡ b (x ⊗s a)) h
+      xa≼x : (x ⊗s a) S.≼ x
+      xa≼x = S.≼-trans (S.⊕-upperʳ b (x ⊗s a)) h
+
+  -- D-10: a fixed point forces the body not to gain.  With body drift d
+  -- and fixed-point drift m, max 0 (d + m) = m gives d + m ≤ m, so d ≤ 0.
+  fixpoint-no-gain : ∀ a s → (𝟙s ⊕s (a ⊗s s)) ≡ s → NoGain a
+  fixpoint-no-gain (shwm p n _) (shwm q m _) e = go n m (cong SH.drift e)
+    where
+    go : ∀ n m → maxd 0d (n +d m) ≡ m → n ≼d 0d
+    go −∞      m       _ = refl
+    go (fin x) −∞      ()
+    go (fin x) (fin y) e =
+      ≼d-cancelʳ (fin x) 0d y
+        (subst (λ z → (fin x +d fin y) ≼d z) (sym (DS.unitˡ (fin y)))
+          (subst (λ z → (fin x +d fin y) ≼d z) e
+                 (D.⊕-upperʳ 0d (fin x +d fin y))))
+
+  -- So a body that gains has no fixed point (D-6 is the body alloc-one) …
+  SHWM-no-fixpoint-gain : ∀ a → ¬ NoGain a → NoFixpoint SHWM a
+  SHWM-no-fixpoint-gain a ng s e = ng (fixpoint-no-gain a s e)
+
+  -- … and the loop equation of a body has a solution exactly when the
+  -- body does not gain; star-s is then the least one.
+  SHWM-fixpoint-iff : ∀ a → (Σ SH.Grade (λ s → (𝟙s ⊕s (a ⊗s s)) ≡ s) → NoGain a)
+                          × (NoGain a → Σ SH.Grade (λ s → (𝟙s ⊕s (a ⊗s s)) ≡ s))
+  SHWM-fixpoint-iff a =
+    (λ { (s , e) → fixpoint-no-gain a s e }) ,
+    (λ h → star-s a , IsStarOn.unfold SHWM-star-on a h)

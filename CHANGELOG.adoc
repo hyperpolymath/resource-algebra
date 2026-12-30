@@ -1,5 +1,63 @@
 == Changelog
 
+== 2026-12-16: The affine extension and resets (A-1 to A-4, R-1 to R-4)
+
+* `Affine.agda`: for a dioid whose 𝟘 absorbs on the left, pairs (a , b) read
+  as x ↦ (x ⊗ a) ⊕ b form a resource algebra and a dioid, act on states, and
+  contain the original algebra.
+* `Instances/Reset.agda`: `Affine SHWM`, with `grow` and `reset` steps, what
+  each does to peak and level, when a reset fits under a bound, and the
+  grade of a concatenated history. Control
+  `tests/reject/ResetRemembersLevel.agda`.
+* Checked with Agda 2.6.3 by `scripts/check-agda.sh`. No Rocq or Lean leg
+  and no receipt yet: the 8 rows are `ungraded`. Census: 54 of 63 rows are
+  PWG-2ii.
+* `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+
+== 2026-12-16: Proof receipt at 48510a6; 54 rows are PWG-2ii
+
+* Records `proofs.yml` run `49689204128` on main `48510a6`, the merge of
+  resource-algebra#71 and the first run on main that contains D-9, D-10 and
+  T-1 to T-5. All three legs passed: 26 expected rejections, 154 Rocq
+  theorems closed under the global context, and 168 of 168 Lean theorems
+  (plus the 6 of the M-2 bridge) free of axioms.
+* Its three rows are appended to `verification/receipts/runs.ledger` by
+  `--run-row` and `--record`. The runs at `ad2e624` are now derived
+  `superseded`.
+* Census: 54 of 55 rows are PWG-2ii, and M-2 stays ungraded (Lean bridge
+  only). The `pwg` column of `PROOF-STATUS.adoc` now states each row's
+  derived grade; before this it read `ungraded` for every row.
+
+== 2026-12-15: Correspondence row K-5 (trope-checker's reading of `top`)
+
+* `docs/status/PROOF-STATUS.adoc`, "Correspondences with other repositories
+  (not graded)", gains K-5: under trope-checker's worst-case reading of
+  fidelity, `MaxPlusTop`'s `top` is its ∞ (`Total`), not its ⊤ (`Unknown`).
+  `OPEN`, read by eye; nothing is imported and no map is proved. The row is
+  not graded, so the census is still 55 theory rows. No proof source changed.
+
+== 2026-12-05: Partial loop grade for signed drift (D-9, D-10); the trough (T-1 to T-5)
+
+* D-9: `Star.agda` gains `IsStarOn`, the star laws for the bodies that
+  satisfy a predicate. SHWM has one on the bodies that do not gain (drift at
+  most 0): star-s a = 𝟙 ⊕ cap (peak a). No top is needed.
+* D-10: the loop equation of a body has a solution exactly when the body
+  does not gain (`SHWM-fixpoint-iff`). D-6 is the case drift 1.
+* T-1 to T-5: `Product.agda` (the product of two algebras) and
+  `Instances/Trough.agda`, option B of the trough: a pair of SHWM grades,
+  the run and its mirror. Strict projections, HWM by the lax clamp; no
+  sequence on (peak, drift, entry) triples is sound (T-3); walks respect
+  their peak and entry (T-4); for programs with sequence and alternatives
+  every run is below the grade, so entry and peak are safe (T-5).
+  `Instances.HWM` and `Instances.SignedHWM` are unchanged.
+* Three new expected rejections (26 in all): `SHWMStarGains`,
+  `TroughTripleSuffices`, `TroughNaiveEntry`.
+* Rocq and Lean legs re-prove every new row by hand. Lean core only, no
+  Mathlib: 168 of 168 printed theorems depend on no axiom.
+* Receipt: the runs at `ad2e624` are now derived `stale` and scoped to the
+  48 rows they checked. All 55 rows are ungraded until a run on main that
+  contains the new rows is recorded.
+
 == 2026-11-30: Proof receipt at ad2e624; run ledger as a data file; 47 rows are PWG-2ii
 
 * The run ledger moves out of `scripts/proof-receipt.sh` into the data file
@@ -18,6 +76,29 @@
   the job logs.
 * Census: of 48 theory rows, 47 are PWG-2ii and 1 (M-2) is ungraded. D-1 to
   D-8 have their first grade. No row is PWG-1 (PN-7).
+
+== 2026-11-30: ABI/FFI leftovers after the scaffold removal
+
+* `.clinerules`, `.cursorrules`, `.windsurfrules` and
+  `.github/copilot-instructions.md` no longer point agents at
+  `src/interface/abi`, `ffi` or `generated`. They say this repository has no
+  ABI or FFI, and give the estate policy if one is ever added.
+* `.github/pull_request_template.md` drops the "ABI/FFI changes validated"
+  checkbox.
+* The root `Justfile`'s `aspect` comment no longer claims the ABI/FFI-contract
+  and thread-safety aspects run. Both stay commented out in
+  `tests/aspect_tests.sh`.
+* `.machine_readable/contractiles/Justfile` is byte-identical to the root again,
+  as `docs/onboarding/llm-warmup-dev.adoc` requires. It had kept the template's
+  Zig/Idris2 `build`, `test` and `lint` comments and lacked `check-agda`.
+* `.machine_readable/ai/PLACEHOLDERS.adoc` and `build/just/provision-lib.sh`
+  no longer list removed files as where a placeholder is used, or as a path in
+  this repository.
+* Unchanged on purpose: template machinery that already handles a missing
+  `src/interface/` (`validate-template.sh`, `run-proven-suite.sh`,
+  `assess.just`, `validate.just` and their tests); estate policy and template
+  reference docs; and `TEST-NEEDS.adoc`, a dated record whose header notes the
+  removal.
 
 == 2026-11-19: Signed drift for HWM (D-1 to D-8); every receipt superseded (48 rows ungraded for now)
 

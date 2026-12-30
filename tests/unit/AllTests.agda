@@ -4,6 +4,7 @@
 module AllTests where
 
 import EvidenceTest
+import FloydWarshallTest
 import MinMaxTest
 import MorphismTest
 import PreludeTest

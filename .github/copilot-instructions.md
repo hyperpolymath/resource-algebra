@@ -75,9 +75,10 @@ migration destination is AffineScript.
 
 ## ABI/FFI
 
-- ABI definitions in Idris2 (`src/interface/abi/`).
-- FFI implementations in Zig (`src/interface/ffi/`).
-- Generated C headers in `src/interface/generated/`.
+This repository has none. The template's Idris2 ABI / Zig FFI scaffold
+(`src/interface/`) was removed on 2026-11-16; see `docs/status/PROOF-NEEDS.adoc`.
+If one is ever added, the estate policy applies: ABI in Idris2, FFI in Zig with
+a C ABI.
 
 ## State Files
 

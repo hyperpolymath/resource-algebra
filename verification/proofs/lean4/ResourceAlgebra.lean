@@ -2314,6 +2314,296 @@ theorem bic_HWM (a : HGrade) : bic ⟨a.peak, a.peak - a.drift⟩ = embed a :=
 def HWM_bic (a b : Nat) (q : b ≤ a) : { h : HGrade // embed h = bic ⟨a, b⟩ } :=
   ⟨⟨a, a - b, sub_le' a b⟩, SGrade.ext' rfl (congrArg dfin (isub_pos a b q).symm)⟩
 
+
+/-! D-9: a partial loop grade, for the bodies that do not gain. -/
+structure IsStarOn (R : ResourceAlgebra) (P : R.Grade → Prop) (star : R.Grade → R.Grade) :
+    Prop where
+  unfold_eq : ∀ a, P a → R.add R.one (R.mul a (star a)) = star a
+  leastl : ∀ a b x, P a → R.Le (R.add b (R.mul a x)) x → R.Le (R.mul (star a) b) x
+  leastr : ∀ a b x, P a → R.Le (R.add b (R.mul x a)) x → R.Le (R.mul b (star a)) x
+
+/-- A body that does not gain. -/
+def NoGain (a : SGrade) : Prop := Drift_RA.Le a.drift dzero
+
+/-- Reach `p`, and never finish. -/
+def cap (p : Nat) : SGrade := ⟨p, ninf, trivial⟩
+
+def starS (a : SGrade) : SGrade := addS oneS (cap a.peak)
+
+theorem cap_le (a : SGrade) : SHWM.Le (cap a.peak) a := SGrade.ext' (rmax_idem _) rfl
+
+theorem cap_seql (p : Nat) (b : SGrade) : SHWM.mul (cap p) b = cap p := SGrade.ext' rfl rfl
+
+theorem seq_cap : ∀ a : SGrade, NoGain a → SHWM.mul a (cap a.peak) = cap a.peak
+  | ⟨_, ninf, _⟩, _ => SGrade.ext' rfl rfl
+  | ⟨p, dfin x, _⟩, h => SGrade.ext' (by
+      have m : Drift_RA.Le (dadd (dfin x) (pkd p)) (dadd dzero (pkd p)) :=
+        Drift_ordered.mono_r (pkd p) h
+      rw [dadd_zero_l] at m
+      show ceil p (dadd (dfin x) (pkd p)) = p
+      apply pkd_injective
+      unfold ceil
+      rw [pkd_clamp, dmax_comm]
+      exact m) rfl
+
+theorem unit_cap (a : SGrade) (h : NoGain a) :
+    SHWM.add SHWM.one a = SHWM.add SHWM.one (cap a.peak) :=
+  SGrade.ext' rfl ((dmax_comm dzero a.drift).trans h)
+
+theorem SHWM_star_on : IsStarOn SHWM NoGain starS where
+  unfold_eq a h := by
+    show SHWM.add SHWM.one (SHWM.mul a (SHWM.add SHWM.one (cap a.peak)))
+       = SHWM.add SHWM.one (cap a.peak)
+    rw [SHWM_dioid.distribl, SHWM.seq.unitr, seq_cap a h, ← SHWM.alt.assoc, unit_cap a h,
+        SHWM.alt.assoc, SHWM.alt.idem]
+  leastl a b x _ h := by
+    show SHWM.Le (SHWM.mul (SHWM.add SHWM.one (cap a.peak)) b) x
+    rw [SHWM_dioid.distribr, SHWM.seq.unitl, cap_seql]
+    have bx : SHWM.Le b x := SHWM.le_trans (SHWM.add_upperl b (SHWM.mul a x)) h
+    have cx : SHWM.Le (SHWM.mul (cap a.peak) x) (SHWM.mul a x) := SHWM_ordered.mono_r x (cap_le a)
+    rw [cap_seql] at cx
+    exact SHWM.add_least bx (SHWM.le_trans cx (SHWM.le_trans (SHWM.add_upperr b (SHWM.mul a x)) h))
+  leastr a b x _ h := by
+    show SHWM.Le (SHWM.mul b (SHWM.add SHWM.one (cap a.peak))) x
+    rw [SHWM_dioid.distribl, SHWM.seq.unitr]
+    have bx : SHWM.Le b x := SHWM.le_trans (SHWM.add_upperl b (SHWM.mul x a)) h
+    have xa : SHWM.Le (SHWM.mul x a) x := SHWM.le_trans (SHWM.add_upperr b (SHWM.mul x a)) h
+    exact SHWM.add_least bx (SHWM.le_trans (SHWM_ordered.mono_r (cap a.peak) bx)
+      (SHWM.le_trans (SHWM_ordered.mono_l x (cap_le a)) xa))
+
+/-! D-10: a fixed point exists exactly for the bodies that do not gain. -/
+/-- Negation (Agda `negℤ`). -/
+def ineg (x : Int) : Int := isub (idn x) (iup x)
+
+theorem ineg_sub (a b : Nat) : ineg (isub a b) = isub b a :=
+  isub_eq _ _ _ _ ((isub_cross a b).symm.trans (Nat.add_comm _ _))
+
+theorem ineg_iadd (x y : Int) : ineg (iadd x y) = iadd (ineg x) (ineg y) :=
+  (ineg_sub _ _).trans (iadd_sub _ _ _ _).symm
+
+theorem ineg_cancel (y : Int) : iadd (ineg y) y = Int.ofNat 0 := by
+  show iadd (isub (idn y) (iup y)) y = isub 0 0
+  rw [iadd_sub_l]
+  exact isub_eq _ _ _ _ (by rw [Nat.add_zero, Nat.zero_add, Nat.add_comm])
+
+theorem fix_drift : ∀ n m : Drift, dmax dzero (dadd n m) = m → Drift_RA.Le n dzero
+  | ninf, _, _ => rfl
+  | dfin _, ninf, e => nomatch e
+  | dfin x, dfin y, e => by
+      have h1 : Drift_RA.Le (dadd (dfin x) (dfin y)) (dmax dzero (dadd (dfin x) (dfin y))) :=
+        Drift_RA.add_upperr dzero (dadd (dfin x) (dfin y))
+      rw [e] at h1
+      have h2 : Drift_RA.Le (dadd (dfin (ineg y)) (dadd (dfin x) (dfin y)))
+          (dadd (dfin (ineg y)) (dfin y)) := Drift_ordered.mono_l (dfin (ineg y)) h1
+      have c : dadd (dfin (ineg y)) (dfin y) = dzero := congrArg dfin (ineg_cancel y)
+      rw [dadd_comm (dfin x) (dfin y), ← dadd_assoc, c, dadd_zero_l] at h2
+      exact h2
+
+theorem fixpoint_no_gain (a s : SGrade) (e : SHWM.add SHWM.one (SHWM.mul a s) = s) : NoGain a :=
+  fix_drift a.drift s.drift (congrArg SGrade.drift e)
+
+theorem SHWM_no_fixpoint_gain (a : SGrade) (ng : ¬ NoGain a) : NoFixpoint SHWM a :=
+  fun s e => ng (fixpoint_no_gain a s e)
+
+theorem SHWM_fixpoint_iff (a : SGrade) :
+    (∃ s : SGrade, SHWM.add SHWM.one (SHWM.mul a s) = s) ↔ NoGain a :=
+  ⟨fun ⟨s, e⟩ => fixpoint_no_gain a s e, fun h => ⟨starS a, SHWM_star_on.unfold_eq a h⟩⟩
+
+/-! The product of two algebras (Agda `Product`). Named `ProdRA` so that it
+does not shadow Lean's `Prod`. -/
+theorem pair_ext {α β : Type} : ∀ {x y : α × β}, x.1 = y.1 → x.2 = y.2 → x = y
+  | (_, _), (_, _), rfl, rfl => rfl
+
+def ProdRA (A B : ResourceAlgebra) : ResourceAlgebra where
+  Grade := A.Grade × B.Grade
+  add x y := (A.add x.1 y.1, B.add x.2 y.2)
+  mul x y := (A.mul x.1 y.1, B.mul x.2 y.2)
+  zero := (A.zero, B.zero)
+  one := (A.one, B.one)
+  alt := {
+    assoc := fun x y z => pair_ext (A.alt.assoc x.1 y.1 z.1) (B.alt.assoc x.2 y.2 z.2)
+    comm := fun x y => pair_ext (A.alt.comm x.1 y.1) (B.alt.comm x.2 y.2)
+    idem := fun x => pair_ext (A.alt.idem x.1) (B.alt.idem x.2)
+    unitl := fun x => pair_ext (A.alt.unitl x.1) (B.alt.unitl x.2) }
+  seq := {
+    assoc := fun x y z => pair_ext (A.seq.assoc x.1 y.1 z.1) (B.seq.assoc x.2 y.2 z.2)
+    unitl := fun x => pair_ext (A.seq.unitl x.1) (B.seq.unitl x.2)
+    unitr := fun x => pair_ext (A.seq.unitr x.1) (B.seq.unitr x.2) }
+
+theorem ProdRA.le_pair {A B : ResourceAlgebra} {x y : (ProdRA A B).Grade}
+    (p : A.Le x.1 y.1) (q : B.Le x.2 y.2) : (ProdRA A B).Le x y := pair_ext p q
+
+theorem ProdRA.le_fst {A B : ResourceAlgebra} {x y : (ProdRA A B).Grade}
+    (h : (ProdRA A B).Le x y) : A.Le x.1 y.1 := congrArg Prod.fst h
+
+theorem ProdRA.le_snd {A B : ResourceAlgebra} {x y : (ProdRA A B).Grade}
+    (h : (ProdRA A B).Le x y) : B.Le x.2 y.2 := congrArg Prod.snd h
+
+theorem ProdRA_dioid {A B : ResourceAlgebra} (dA : IsDioid A) (dB : IsDioid B) :
+    IsDioid (ProdRA A B) where
+  distribl x y z := pair_ext (dA.distribl x.1 y.1 z.1) (dB.distribl x.2 y.2 z.2)
+  distribr x y z := pair_ext (dA.distribr x.1 y.1 z.1) (dB.distribr x.2 y.2 z.2)
+
+def pi1 (A B : ResourceAlgebra) : Hom (ProdRA A B) A :=
+  ⟨Prod.fst, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl⟩
+
+def pi2 (A B : ResourceAlgebra) : Hom (ProdRA A B) B :=
+  ⟨Prod.snd, rfl, rfl, fun _ _ => rfl, fun _ _ => rfl⟩
+
+/-! T-1: the trough, a pair of signed grades (the run and its mirror). -/
+abbrev Trough : ResourceAlgebra := ProdRA SHWM SHWM
+
+theorem Trough_dioid : IsDioid Trough := ProdRA_dioid SHWM_dioid SHWM_dioid
+
+theorem Trough_ordered : IsOrdered Trough := Trough_dioid.ordered
+
+/-- The entry a grade needs: the peak of its mirror. -/
+def entry (g : Trough.Grade) : Nat := g.2.peak
+
+/-! T-2: the maps back. -/
+def run_hom : Hom Trough SHWM := pi1 SHWM SHWM
+
+def mirror_hom : Hom Trough SHWM := pi2 SHWM SHWM
+
+def to_HWM : LaxHom Trough HWM := LaxHom.comp clampLax (lax run_hom)
+
+/-! Walks: a run as its list of steps. -/
+def isum : List Int → Int
+  | [] => Int.ofNat 0
+  | x :: w => iadd x (isum w)
+
+def stepS (x : Int) : SGrade :=
+  ⟨ceil 0 (dfin x), dfin x, le_dle _ _ (by
+    unfold ceil; rw [pkd_clamp]; exact Drift_RA.add_upperr (pkd 0) (dfin x))⟩
+
+def foldS : List Int → SGrade
+  | [] => oneS
+  | x :: w => mulS (stepS x) (foldS w)
+
+def tstep (x : Int) : Trough.Grade := (stepS x, stepS (ineg x))
+
+def walk : List Int → Trough.Grade
+  | [] => Trough.one
+  | x :: w => Trough.mul (tstep x) (walk w)
+
+theorem walk_split : ∀ w, walk w = (foldS w, foldS (w.map ineg))
+  | [] => rfl
+  | x :: w => by
+      show Trough.mul (tstep x) (walk w) = _
+      rw [walk_split w]
+      rfl
+
+theorem walk_app : ∀ u v, walk (u ++ v) = Trough.mul (walk u) (walk v)
+  | [], v => (Trough.seq.unitl (walk v)).symm
+  | x :: u, v => by
+      show Trough.mul (tstep x) (walk (u ++ v)) = Trough.mul (Trough.mul (tstep x) (walk u)) (walk v)
+      rw [walk_app u v, Trough.seq.assoc]
+
+/-! T-4: every prefix sum is at most the peak, and at least minus the entry. -/
+theorem peak_bound : ∀ u v, Drift_RA.Le (dfin (isum u)) (pkd (foldS (u ++ v)).peak)
+  | [], _ => pkd_mono (Nat.zero_le _)
+  | x :: u, v => by
+      have h1 : Drift_RA.Le (dadd (dfin x) (dfin (isum u)))
+          (dadd (dfin x) (pkd (foldS (u ++ v)).peak)) := Drift_ordered.mono_l (dfin x) (peak_bound u v)
+      have h2 : Drift_RA.Le (dadd (dfin x) (pkd (foldS (u ++ v)).peak))
+          (dmax (pkd (stepS x).peak) (dadd (dfin x) (pkd (foldS (u ++ v)).peak))) :=
+        Drift_RA.add_upperr (pkd (stepS x).peak) (dadd (dfin x) (pkd (foldS (u ++ v)).peak))
+      show Drift_RA.Le (dadd (dfin x) (dfin (isum u)))
+        (pkd (ceil (stepS x).peak (dadd (dfin x) (pkd (foldS (u ++ v)).peak))))
+      unfold ceil
+      rw [pkd_clamp]
+      exact Drift_RA.le_trans h1 h2
+
+theorem map_app (f : Int → Int) : ∀ u v : List Int, (u ++ v).map f = u.map f ++ v.map f
+  | [], _ => rfl
+  | x :: u, v => congrArg (f x :: ·) (map_app f u v)
+
+theorem isum_neg : ∀ w, isum (w.map ineg) = ineg (isum w)
+  | [] => rfl
+  | x :: w => by
+      show iadd (ineg x) (isum (w.map ineg)) = ineg (iadd x (isum w))
+      rw [isum_neg w, ineg_iadd]
+
+theorem entry_bound (u v : List Int) :
+    Drift_RA.Le (dfin (ineg (isum u))) (pkd (entry (walk (u ++ v)))) := by
+  rw [walk_split]
+  show Drift_RA.Le (dfin (ineg (isum u))) (pkd (foldS ((u ++ v).map ineg)).peak)
+  rw [map_app, ← isum_neg]
+  exact peak_bound _ _
+
+/-! T-3: the triple (peak, drift, entry) is not enough. -/
+def triple (g : Trough.Grade) : Nat × Drift × Nat := (g.1.peak, g.1.drift, entry g)
+
+theorem triple_add (g h : Trough.Grade) :
+    triple (Trough.add g h)
+      = (rmax g.1.peak h.1.peak, dmax g.1.drift h.1.drift, rmax (entry g) (entry h)) := rfl
+
+def lose_or_gain : Trough.Grade := Trough.add (tstep (Int.negSucc 0)) (tstep (Int.ofNat 1))
+def gain_or_dip : Trough.Grade :=
+  Trough.add (tstep (Int.ofNat 1)) (walk [Int.negSucc 0, Int.ofNat 1])
+def lose_two : Trough.Grade := tstep (Int.negSucc 1)
+
+theorem same_triple : triple lose_or_gain = triple gain_or_dip := rfl
+
+theorem entries_differ :
+    entry (Trough.mul lose_or_gain lose_two) = 3 ∧ entry (Trough.mul gain_or_dip lose_two) = 2 :=
+  ⟨rfl, rfl⟩
+
+theorem no_triple_seq :
+    ¬ ∃ op : Nat × Drift × Nat → Nat × Drift × Nat → Nat × Drift × Nat,
+      ∀ g h, triple (Trough.mul g h) = op (triple g) (triple h) := fun ⟨op, f⟩ =>
+  have e := (f lose_or_gain lose_two).trans
+    ((congrArg (fun t => op t (triple lose_two)) same_triple).trans (f gain_or_dip lose_two).symm)
+  absurd (congrArg (fun t => t.2.2) e : (3 : Nat) = 2) (by decide)
+
+/-! T-5: programs with alternatives; the grade is sound for every run. -/
+inductive Prog where
+  | skip : Prog
+  | act : Int → Prog
+  | pseq : Prog → Prog → Prog
+  | por : Prog → Prog → Prog
+
+def pgrade : Prog → Trough.Grade
+  | .skip => Trough.one
+  | .act x => tstep x
+  | .pseq P Q => Trough.mul (pgrade P) (pgrade Q)
+  | .por P Q => Trough.add (pgrade P) (pgrade Q)
+
+inductive Runs : Prog → List Int → Prop where
+  | r_skip : Runs .skip []
+  | r_act (x : Int) : Runs (.act x) [x]
+  | r_seq {P Q u v} : Runs P u → Runs Q v → Runs (.pseq P Q) (u ++ v)
+  | r_left {P Q w} : Runs P w → Runs (.por P Q) w
+  | r_right {P Q w} : Runs Q w → Runs (.por P Q) w
+
+theorem run_sound {P : Prog} {w : List Int} (r : Runs P w) : Trough.Le (walk w) (pgrade P) := by
+  induction r with
+  | r_skip => exact Trough.le_refl _
+  | r_act x =>
+      show Trough.Le (Trough.mul (tstep x) Trough.one) (tstep x)
+      rw [Trough.seq.unitr]
+      exact Trough.le_refl _
+  | r_seq _ _ ih1 ih2 =>
+      rw [walk_app]
+      exact Trough_ordered.mono ih1 ih2
+  | r_left _ ih => exact Trough.le_trans ih (Trough.add_upperl _ _)
+  | r_right _ ih => exact Trough.le_trans ih (Trough.add_upperr _ _)
+
+theorem speak_mono {a b : SGrade} (h : SHWM.Le a b) : a.peak ≤ b.peak :=
+  Nat.le_trans (le_rmax_left a.peak b.peak) (Nat.le_of_eq (congrArg SGrade.peak h))
+
+/-- Entry safety: started with at least `entry (pgrade P)`, no run of `P`
+goes below zero at any point. -/
+theorem safe_entry {P : Prog} (u v : List Int) (r : Runs P (u ++ v)) :
+    Drift_RA.Le (dfin (ineg (isum u))) (pkd (entry (pgrade P))) :=
+  Drift_RA.le_trans (entry_bound u v) (pkd_mono (speak_mono (ProdRA.le_snd (run_sound r))))
+
+theorem safe_peak {P : Prog} (u v : List Int) (r : Runs P (u ++ v)) :
+    Drift_RA.Le (dfin (isum u)) (pkd (pgrade P).1.peak) := by
+  have m := pkd_mono (speak_mono (ProdRA.le_fst (run_sound r)))
+  rw [walk_split] at m
+  exact Drift_RA.le_trans (peak_bound u v) m
+
 end RA
 
 /-! ## Axioms (PROOF-POLICY §8.4)
@@ -2467,3 +2757,24 @@ other answer. -/
 #print axioms RA.bic_onto
 #print axioms RA.bic_HWM
 #print axioms RA.HWM_bic
+#print axioms RA.SHWM_star_on
+#print axioms RA.fixpoint_no_gain
+#print axioms RA.SHWM_no_fixpoint_gain
+#print axioms RA.SHWM_fixpoint_iff
+#print axioms RA.ProdRA_dioid
+#print axioms RA.Trough_dioid
+#print axioms RA.Trough_ordered
+#print axioms RA.run_hom
+#print axioms RA.mirror_hom
+#print axioms RA.to_HWM
+#print axioms RA.walk_split
+#print axioms RA.walk_app
+#print axioms RA.peak_bound
+#print axioms RA.entry_bound
+#print axioms RA.triple_add
+#print axioms RA.same_triple
+#print axioms RA.entries_differ
+#print axioms RA.no_triple_seq
+#print axioms RA.run_sound
+#print axioms RA.safe_entry
+#print axioms RA.safe_peak

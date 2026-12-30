@@ -12,6 +12,10 @@ open import Agda.Builtin.Equality public using (_≡_; refl)
 open import Agda.Builtin.Unit public using (⊤; tt)
 open import Agda.Builtin.Sigma public using (Σ; _,_; fst; snd)
 
+infixr 2 _×_
+_×_ : Set → Set → Set
+A × B = Σ A (λ _ → B)
+
 ----------------------------------------------------------------------
 -- Logic
 data ⊥ : Set where
